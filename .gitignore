@@ -12,3 +12,6 @@ __pycache__/
 .env.*
 test-results/
 playwright-report/
+reports/shots/*
+!reports/shots/baseline/
+reports/metrics.json

@@ -1,4 +1,4 @@
-import { getDict } from './i18n';
+import { getDict } from '../i18n';
 
 export interface DebugPanel {
   setBackend(name: string): void;

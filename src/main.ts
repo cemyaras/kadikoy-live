@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { createDebugPanel } from './debug';
+import { applyParams, createKl } from './debug/kl';
 
 const params = new URLSearchParams(location.search);
 
@@ -39,9 +40,12 @@ async function main() {
   cube.position.y = 1;
   scene.add(cube);
 
+  const view = applyParams(params, camera, sun, scene);
   const debug = params.get('debug') === '1' ? createDebugPanel() : null;
   const isWebGPU = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true;
-  debug?.setBackend(isWebGPU ? 'WebGPU' : 'WebGL2');
+  const backend = isWebGPU ? 'WebGPU' : 'WebGL2';
+  debug?.setBackend(backend);
+  const kl = createKl(renderer, backend);
 
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -50,9 +54,10 @@ async function main() {
   });
 
   renderer.setAnimationLoop((now: number) => {
-    cube.rotation.y = now * 0.0005;
+    cube.rotation.y = (view.fixed ? 800 : now) * 0.0005;
     renderer.render(scene, camera);
     debug?.tick(now);
+    kl.afterRender(now);
   });
 }
 
