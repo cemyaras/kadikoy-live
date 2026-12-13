@@ -1,0 +1,29 @@
+id: T-0006
+title: S2 altın sahne veri derlemesi (gri kutu)
+type: architecture
+depends_on: [T-0003, T-0002]
+touches:
+  - pipeline/**
+  - compiler/**
+  - src/tiles/**
+  - reports/s2-compile.md
+  - package.json
+context:
+  - AGENTS.md
+  - docs/architecture.md
+  - docs/data-sources.md
+  - reports/data-audit.md
+goal: |
+  Uçtan uca ilk dilim:
+  - pipeline: altın sahne kanonik GeoParquet (bina, yol, kıyı) + yükseklik zinciri K3 (GBA yoksa kural) + height_source.
+  - compiler: 250 m karolar, tek LOD, gri kutu binalar + yollar + deniz; GLB + meshopt; manifest.json.
+  - runtime: manifest'i okuyup karoları yükleyen en basit yükleyici.
+  - reports/s2-compile.md: karo sayısı/boyutları, derleme süresi, height_source dağılımı.
+acceptance:
+  - npm run typecheck
+  - npm run build
+  - npm run compile -- --area golden
+  - npm run shots -- --cams golden
+budget: { max_credits: 50, max_attempts: 3 }
+status: pending
+notes: ""

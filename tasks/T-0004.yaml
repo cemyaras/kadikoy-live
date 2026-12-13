@@ -1,0 +1,29 @@
+id: T-0004
+title: Sabit kamera ekran görüntüsü ve metrik aracı
+type: standard
+depends_on: [T-0002]
+touches:
+  - scripts/shots/**
+  - src/debug/**
+  - package.json
+  - tests/**
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/architecture.md
+goal: |
+  `npm run shots -- --cams <set> [--compare]` aracı (Playwright).
+  - Kamera setleri JSON'da (scripts/shots/cameras.json): ad, konum, hedef, FOV, saat, hava, seed.
+  - Uygulama URL parametreleriyle (`?cam=&t=&weather=&seed=&debug=1`) deterministik kare üretir;
+    uygulama hazır olduğunda `window.__kl.ready === true` ve `window.__kl.metrics()` (draw call, üçgen,
+    ortalama/p95 kare süresi, backend) sunar.
+  - Masaüstü (1440×900) ve mobil (390×844, DPR 3) görüntüleri reports/shots/<tarih>/ altına.
+  - `--compare`: reports/shots/baseline/ ile SSIM; eşik ve sonuç JSON raporu.
+  - Metrikleri reports/metrics.json'a yaz.
+  Not: CI/headless yazılım render'ında FPS anlamsızdır; yalnızca doğruluk ve sayaçlar.
+acceptance:
+  - npm run typecheck
+  - npm run shots -- --cams smoke
+budget: { max_credits: 25, max_attempts: 3 }
+status: pending
+notes: ""

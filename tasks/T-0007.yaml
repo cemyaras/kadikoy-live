@@ -1,0 +1,26 @@
+id: T-0007
+title: S3 Kadıköy apartmanı kit denemesi
+type: graphics
+depends_on: [T-0006]
+touches:
+  - compiler/facade/**
+  - src/render/facade/**
+  - assets/kits/apartment/**
+  - reports/s3-kit.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/architecture.md
+goal: |
+  Art bible §2–§4'teki "Kadıköy apartmanı" kitinin ilk sürümü, 5 modül:
+  dükkânlı zemin kat (tente + kepenk), standart kat pencere aksı, balkon bandı, köşe, çatı ekipmanı (su deposu, anten).
+  Modüller prosedürel TS geometrisi olarak (Blender gerekmez); instanced havuzlardan çizilir.
+  Altın sahnedeki en az 50 binaya kuralla uygulanır; seed'li çeşitlilik (renk, tente, balkon tipi).
+  Palet art bible §3'ten. Referans kameralardan görüntü al; reports/s3-kit.md'ye kısa öz-değerlendirme.
+acceptance:
+  - npm run typecheck
+  - npm run build
+  - npm run shots -- --cams golden
+budget: { max_credits: 50, max_attempts: 3 }
+status: pending
+notes: ""

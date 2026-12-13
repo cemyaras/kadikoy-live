@@ -1,0 +1,43 @@
+id: T-0001
+title: Harness runner v0
+type: architecture
+depends_on: []
+touches:
+  - scripts/runner/**
+  - package.json
+  - package-lock.json
+  - tsconfig*.json
+  - .gitignore
+  - state/**
+  - tasks/README.md
+  - docs/harness.md
+context:
+  - AGENTS.md
+  - docs/harness.md
+  - tasks/README.md
+  - tasks/T-0002.yaml
+goal: |
+  docs/harness.md'de tanımlanan runner'ın ilk sürümünü yaz (Node + TypeScript, tsx ile çalışır, ~300 satır hedef).
+  v0 kapsamı:
+    - `npm run task -- <id>`: tek görevi çalıştırır; `npm run task -- next`: bağımlılıkları bitmiş ilk pending görevi seçer.
+    - Görev YAML'ını okur ve doğrular (şemaya uymayan görevi reddeder).
+    - Git worktree açar (.worktrees/<id>), sabit istem başlığı + görev + context dosyalarıyla `copilot -p` çağırır.
+      Bayraklar: --model, --effort, --max-ai-credits, --no-ask-user, --session-id <uuid>, --output-format json, --share.
+      `git push` reddedilir (--deny-tool).
+    - type → model/effort tablosu harness.md §5'ten; tek bir config dosyasında.
+    - Acceptance komutlarını worktree içinde çalıştırır; çıktının son 80 satırını saklar.
+    - Geçerse: worktree'deki değişiklikleri commit eder ve yerel main'e merge eder (fast-forward veya merge commit; push yok). Çakışmada blocked.
+    - Kalırsa: harness.md §6'daki tekrar deneme ve eskalasyon (en fazla max_attempts).
+    - Her denemeyi state/runs.jsonl'e yazar; state/STATUS.md'yi yeniden üretir; görev dosyasında status/notes günceller.
+    - `--dry-run`: Copilot'u çağırmadan üretilecek komutu ve istemi yazdırır.
+  Review (§7) v0'da yok; yalnızca "review gerekli" bayrağını runs.jsonl'e yaz.
+  Ayrıca doğrula ve docs/harness.md §2'deki ⚠️ maddeleri güncelle:
+    - `--output-format json` çıktısında token/kredi bilgisi var mı? Varsa runs.jsonl'e yaz; yoksa harness.md'ye not düş.
+    - `--session-id` ile aynı oturuma ikinci istem gönderilebiliyor mu?
+    - Mevcut model kimlikleri (`copilot` içinde /model listesi veya belgeler).
+acceptance:
+  - npm run typecheck
+  - npm run task -- T-0002 --dry-run
+budget: { max_credits: 60, max_attempts: 2 }
+status: pending
+notes: ""

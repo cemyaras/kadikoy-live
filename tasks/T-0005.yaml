@@ -1,0 +1,26 @@
+id: T-0005
+title: S1 motor spike'ı
+type: graphics
+depends_on: [T-0004]
+touches:
+  - spikes/s1/**
+  - reports/s1-engine.md
+context:
+  - AGENTS.md
+  - docs/architecture.md
+  - docs/decisions.md
+goal: |
+  Sentetik stres sahnesi (spikes/s1/, ana uygulamadan bağımsız sayfa):
+  3.000 kutu bina (BatchedMesh), 50.000 instanced cephe modülü, 200 hareketli araç (GPU'da),
+  deniz düzlemi, güneş + gölge.
+  Üç yapılandırma: WebGPURenderer (WebGPU), WebGPURenderer (forceWebGL), WebGLRenderer.
+  Her biri için: ortalama ve p95 kare süresi, draw call, üçgen, GPU belleği (mümkünse), açılış süresi.
+  reports/s1-engine.md: ölçüm tablosu boş şablon + nasıl ölçüleceği talimatı.
+  Gerçek cihaz ölçümlerini (MacBook M3: Chrome, Safari, Firefox; iPhone 14 Safari) kullanıcı yapacak.
+  Karar ölçütü (decisions.md K4): WebGL2 yolu WebGLRenderer'dan en fazla %20 yavaşsa WebGPURenderer kalır.
+acceptance:
+  - npm run typecheck
+  - npm run build
+budget: { max_credits: 40, max_attempts: 3 }
+status: pending
+notes: ""

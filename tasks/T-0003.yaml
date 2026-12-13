@@ -1,0 +1,28 @@
+id: T-0003
+title: Altın sahne veri denetimi
+type: standard
+depends_on: [T-0001]
+touches:
+  - pipeline/**
+  - reports/data-audit.md
+  - docs/data-sources.md
+context:
+  - AGENTS.md
+  - docs/data-sources.md
+  - docs/architecture.md
+goal: |
+  Python (uv veya venv; bağımlılıklar pipeline/requirements.txt) ile altın sahne kutusu
+  (29.0215–29.0300 E, 40.9885–40.9940 N) için veri denetim scripti: `python -m pipeline.audit`.
+  - OSM: Overpass'tan bina, yol, kıyı, ağaç, tramvay, dükkân POI'leri. Mirror listesi + yeniden deneme;
+    yanıt data/raw/ altında önbelleğe alınır (git dışı).
+  - Overture 2026-11-18.0 bina teması (DuckDB, bbox filtresi).
+  - Rapor reports/data-audit.md: sayılar, kat/yükseklik kapsamı (%), roof:shape, lanes/width kapsamı,
+    OSM ile Overture çakışması, dükkân POI sayısı, bilinen eksikler. Rapor kısa (≤ 150 satır) olmalı;
+    agent'lar ham veri yerine bunu okuyacak.
+  - GBA: bu görevde indirme; yalnızca erişim yolunu ve lisans metnini doğrulayıp rapora yaz.
+acceptance:
+  - python -m pipeline.audit --offline-ok
+  - test -s reports/data-audit.md
+budget: { max_credits: 20, max_attempts: 3 }
+status: pending
+notes: ""

@@ -1,0 +1,32 @@
+id: T-0002
+title: Web uygulaması iskeleti ve smoke testi
+type: standard
+depends_on: [T-0001]
+touches:
+  - package.json
+  - package-lock.json
+  - tsconfig*.json
+  - vite.config.ts
+  - index.html
+  - src/**
+  - tests/**
+  - playwright.config.ts
+  - AGENTS.md
+context:
+  - AGENTS.md
+  - docs/architecture.md
+goal: |
+  Vite + TypeScript + three (son sürüm, `three/webgpu` importu) iskeleti.
+  - `WebGPURenderer` ile boş sahne: zemin düzlemi, gökyüzü rengi, bir küp; URL'de `?webgl=1` ise forceWebGL.
+  - Ekranda backend bilgisi (WebGPU/WebGL2) ve FPS için küçük bir debug paneli (yalnızca `?debug=1`).
+  - `src/i18n/tr.ts` ve `src/i18n/en.ts` sözlük iskeleti.
+  - Scriptler: dev, build, typecheck, test:smoke (Playwright: sayfa açılıyor, canvas var, konsolda hata yok).
+  - AGENTS.md "Komutlar" bölümünü doldur.
+  Bağımlılıklar: three, vite, typescript, @playwright/test, tsx (runner için zaten varsa tekrar ekleme).
+acceptance:
+  - npm run typecheck
+  - npm run build
+  - npm run test:smoke
+budget: { max_credits: 25, max_attempts: 3 }
+status: pending
+notes: ""
