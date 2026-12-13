@@ -1,7 +1,7 @@
 id: T-0015
 title: A2 deniz yüzeyi ve iskeleye yanaşan vapur
 type: graphics
-depends_on: [T-0013]
+depends_on: [ T-0013 ]
 touches:
   - src/render/sea/**
   - src/render/landmarks/piers.ts
@@ -38,5 +38,5 @@ acceptance:
   - npm run shots -- --cams golden
   - test -s reports/a2-sea.md
 budget: { max_credits: 200, max_attempts: 3 }
-status: pending
-notes: ""
+status: done
+notes: "1. denemede kontroller geçti, main ile birleştirildi."

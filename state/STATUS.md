@@ -16,7 +16,7 @@
 | T-0012 | A2 apartman ve tarihi çarşı kitlerinin tam dağıtımı | done |
 | T-0013 | A2 tarihi ve modern Kadıköy iskeleleri | done |
 | T-0014 | A2 Çarşı–Altıyol ekseninin üç simgesi | done |
-| T-0015 | A2 deniz yüzeyi ve iskeleye yanaşan vapur | pending |
+| T-0015 | A2 deniz yüzeyi ve iskeleye yanaşan vapur | done |
 | T-0016 | A2 ağaç ve sokak eşyası havuzları | pending |
 | T-0017 | A2 gece gündüz döngüsü ve K9 hava kontrolleri | pending |
 | T-0018 | A2 K9 canlı hava bağlantısı | pending |
