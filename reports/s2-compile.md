@@ -5,7 +5,7 @@ GeoParquet: EPSG:32635; sahne orijini (doğu, kuzey): 670396.228, 4539762.050 m.
 Manifest sınırları [minX, minZ, maxX, maxZ], X doğu, Z güney. Tek LOD, GLB + EXT_meshopt_compression.
 Bina AO (COLOR_0, doğrusal RGB): 133–255 / 255.
 
-**16 karo** (250 × 250 m), toplam **292412 bayt**. GIS ve derleme: **1.19 sn**.
+**16 karo** (250 × 250 m), toplam **292412 bayt**. GIS ve derleme: **1.22 sn**.
 
 | Karo | GLB (bayt) |
 |---|---:|

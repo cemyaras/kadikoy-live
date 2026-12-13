@@ -14,9 +14,14 @@ export interface Front {
   yaw: number;
 }
 
-export interface Apartment extends Pick<Footprint, 'geometry' | 'vertices' | 'height'> {
+interface Building {
   id: string;
+  pieces: Footprint[];
+  market: boolean;
+  detail: boolean;
+  height: number;
   roof: Vector2;
+  equipment: boolean;
   fronts: Front[];
 }
 
@@ -73,39 +78,93 @@ function roofFits(building: Footprint, p: Vector2) {
     contains(building, new Vector2(p.x + x, p.y + z))));
 }
 
+function cut(a: Vector2, b: Vector2) {
+  return (a.x === b.x && a.x % 250 === 0) || (a.y === b.y && a.y % 250 === 0);
+}
+
+// S2 kimlik taşımıyor. Aynı yükseklikteki ters yönlü kesitleri tek plan altında topla.
+function joinTiles(buildings: Footprint[]) {
+  const groups = new Map(buildings.map(b => [b, [b]]));
+  const seams = new Map<string, Footprint>();
+  for (const building of buildings) {
+    const { ring, height } = building;
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length];
+      if (!cut(a, b)) return;
+      const other = seams.get(`${height}:${b.toArray()}:${a.toArray()}`);
+      seams.set(`${height}:${a.toArray()}:${b.toArray()}`, building);
+      if (!other || groups.get(other) === groups.get(building)) return;
+      const group = groups.get(other)!.concat(groups.get(building)!);
+      for (const piece of group) groups.set(piece, group);
+    });
+  }
+  return new Set(groups.values());
+}
+
+// Kenarları cephe genişliğine kırp; kısmi ortak duvar ve dar çıkmaları da yakala.
+function blocked(ring: Vector2[], center: Vector2, normal: Vector2, half: number, depth: number) {
+  const local = ring.map(p => p.clone().sub(center));
+  return local.some((a, i) => {
+    const b = local[(i + 1) % local.length];
+    const x = a.cross(normal), dx = b.cross(normal) - x;
+    if (Math.abs(x) > half && !dx) return false;
+    const t = dx ? (-half - x) / dx : 0, u = dx ? (half - x) / dx : 1;
+    const lo = Math.max(0, Math.min(t, u)), hi = Math.min(1, Math.max(t, u));
+    if (lo > hi) return false;
+    const z = a.dot(normal), dz = b.dot(normal) - z;
+    // Ters yöndeki komşu kenar, cepheyle çakıştığında da engeldir.
+    return Math.min(z + lo * dz, z + hi * dz) < depth &&
+      Math.max(z + lo * dz, z + hi * dz) > (dx < 0 ? -0.02 : 0.01);
+  });
+}
+
 export function planApartments(geometries: BufferGeometry[], onRoad: (p: Vector2) => boolean) {
   const buildings = geometries.flatMap(footprints);
-  const apartments: Apartment[] = [];
-  for (const building of buildings) {
-    const { ring, height, bounds } = building;
-    const area = -ShapeUtils.area(ring);
-    if (height < 12.7 || height > 32.1 || area < 45 || area > 650) continue;
-    // Karo kesitini cephe sanma; bir binaya iki depo koyma.
-    if (ring.some(p => p.x % 250 === 0 || p.y % 250 === 0)) continue;
+  const apartments: Building[] = [];
+  const excluded = { special: 0, height: 0, outside: 0, area: 0, frontage: 0 };
+  for (const pieces of joinTiles(buildings)) {
+    const { height } = pieces[0];
+    const bounds = new Box2().setFromPoints(pieces.flatMap(p => p.ring));
     const roof = bounds.getCenter(new Vector2());
-    if (!roofFits(building, roof)) continue;
-    const vicinity = bounds.clone().expandByScalar(2);
+    const { x, y: z } = roof;
+    // İskeleler, Çarşı'daki bağımsız simge adayları ve Boğa çevresi (yerel metre).
+    if ((x < -215 && z < 90) || [[-55, 52], [-72, 123], [32, 45], [71, 45], [294, 66]]
+      .some(([a, b]) => bounds.distanceToPoint(new Vector2(a, b)) < 4)) {
+      excluded.special++; continue;
+    }
+    const levels = Math.round(height / 3.2);
+    const market = levels <= 3;
+    const bazaar = x > -195 && x < 90 && z > x * 0.18 - 4 && z < 235;
+    if (levels < 2 || levels > 10) { excluded.height++; continue; }
+    if (market && !bazaar) { excluded.outside++; continue; }
+    const area = pieces.reduce((sum, p) => sum - ShapeUtils.area(p.ring), 0);
+    if (area < (market ? 20 : 45) || area > 650) { excluded.area++; continue; }
+    const vicinity = bounds.clone().expandByScalar(10);
     const neighbors = buildings.filter(other => vicinity.intersectsBox(other.bounds));
     const fronts: Front[] = [];
-    for (let i = 0; i < ring.length; i++) {
+    for (const { ring } of pieces) for (let i = 0; i < ring.length; i++) {
       const a = ring[i], b = ring[(i + 1) % ring.length];
       const width = a.distanceTo(b);
-      if (width < 4.8 || width > 38) continue;
+      if (cut(a, b) || width < 3 || width > 38) continue;
       const normal = new Vector2(a.y - b.y, b.x - a.x).divideScalar(width);
       const center = a.clone().lerp(b, 0.5);
-      // Bitişik nizamda ortak duvarlar ve dar arka bahçeler dükkân cephesi değil.
-      const clear = [0.08, 0.5, 0.92].every(t => {
-        const probe = a.clone().lerp(b, t).addScaledVector(normal, 1.4);
-        return !neighbors.some(other => contains(other, probe));
-      });
-      if (clear && [2, 4, 6, 8].some(d => onRoad(center.clone().addScaledVector(normal, d)))) {
-        fronts.push({ center, width, yaw: Math.atan2(normal.x, normal.y) });
+      const probe = center.clone().addScaledVector(normal, 0.1);
+      if (neighbors.some(p => contains(p, probe) || blocked(p.ring, center, normal, width / 2 - 0.15, 1.5))) continue;
+      for (let d = 1; d <= 10; d++) {
+        if (!onRoad(center.clone().addScaledVector(normal, d))) continue;
+        if (!neighbors.some(p => blocked(p.ring, center, normal, 0.5, d))) {
+          fronts.push({ center, width, yaw: Math.atan2(normal.x, normal.y) });
+        }
+        break;
       }
     }
-    if (!fronts.length) continue;
+    if (!fronts.length) { excluded.frontage++; continue; }
     // S2 katmanında OSM kimliği yok; başlangıç köşesinden bağımsız yerel özellik kimliği.
-    const id = ring.map(p => `${p.x},${p.y}`).sort().join(';');
-    apartments.push({ id, height, roof, fronts, geometry: building.geometry, vertices: building.vertices });
+    const id = pieces.flatMap(p => p.ring.map(v => `${v.x},${v.y}`)).sort().join(';');
+    const detail = bazaar || (x < -105 && z > -190 && z < 90) ||
+      (x >= -150 && x < 345 && Math.abs(z - (0.18 * x + 13)) < 48);
+    const equipment = !market && pieces.some(p => roofFits(p, roof));
+    apartments.push({ id, height, roof, fronts, pieces, market, detail, equipment });
   }
-  return apartments;
+  return { apartments, excluded };
 }

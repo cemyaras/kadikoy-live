@@ -4,13 +4,14 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const cream = 0xe6dac3, stone = 0xbdb3a2, slate = 0x6f7a80, white = 0xf4f1e6;
 const sea = 0x3d7a80, green = 0x2e5c45, tile = 0xb4553c, ochre = 0xd6a35c;
 export const plaster = [cream, stone, ochre];
+export const stucco = [cream, 0xeac58b, 0xdec4ad];
 
 // Bir aks 3,6 × 3,2 m. +Z sokağa bakar. Düşey renk geçişleri ve çıkma
 // altlarındaki gölgeler modül kurulurken lineer uzayda köşelere işlenir.
 class Parts {
   pieces: T.BufferGeometry[] = [];
 
-  add(g: T.BufferGeometry, color: number, bottom = 1, top = bottom) {
+  add(g: T.BufferGeometry, color: number, bottom = 1, top = bottom, glow = 0) {
     const pos = g.getAttribute('position');
     const rgb = new T.Color(color);
     const colors = new Float32Array(pos.count * 3);
@@ -22,6 +23,7 @@ class Parts {
       colors.set([rgb.r * light, rgb.g * light, rgb.b * light], 3 * i);
     }
     g.setAttribute('color', new T.BufferAttribute(colors, 3));
+    g.setAttribute('glow', new T.BufferAttribute(new Float32Array(pos.count).fill(glow), 1));
     this.pieces.push(g);
   }
 
@@ -29,8 +31,8 @@ class Parts {
     this.add(new T.BoxGeometry(w, h, d).translate(x, y, z), color, shade);
   }
 
-  panel(x: number, y: number, z: number, w: number, h: number, color: number, low = 1, high = low) {
-    this.add(new T.PlaneGeometry(w, h).translate(x, y, z), color, low, high);
+  panel(x: number, y: number, z: number, w: number, h: number, color: number, low = 1, high = low, glow = 0) {
+    this.add(new T.PlaneGeometry(w, h).translate(x, y, z), color, low, high, glow);
   }
 
   finish() {
@@ -47,17 +49,28 @@ function wall(distant: boolean) {
   return p.finish();
 }
 
-function windowAxis(distant: boolean) {
+function windowAxis(distant: boolean, glow: number, market = false) {
   const p = new Parts();
+  if (market) {
+    for (const x of [-0.77, 0.77]) {
+      p.panel(x, 1.6, 0.09, 1.24, 2.24, cream);
+      p.panel(x, 1.6, 0.14, 1, 2, sea, 0.2, 0.8, glow);
+      if (!distant) {
+        p.panel(x, 2.05, 0.16, 1, 0.07, green);
+        p.box(x, 0.49, 0.15, 1.33, 0.13, 0.3, white);
+      }
+    }
+    return p.finish();
+  }
   if (distant) {
     p.panel(0, 1.61, 0.13, 2.55, 1.88, white);
-    p.panel(0, 1.61, 0.21, 2.4, 1.74, sea, 0.2, 0.85);
+    p.panel(0, 1.61, 0.21, 2.4, 1.74, sea, 0.2, 0.85, glow);
     p.panel(0, 1.61, 0.29, 0.09, 1.74, cream);
     return p.finish();
   }
   p.panel(0, 1.59, 0.04, 2.7, 2.02, slate, 0.32);
   p.box(0, 1.61, 0.08, 2.55, 1.88, 0.1, white, 0.84);
-  p.panel(0, 1.61, 0.14, 2.4, 1.74, sea, 0.2, 0.85);
+  p.panel(0, 1.61, 0.14, 2.4, 1.74, sea, 0.2, 0.85, glow);
   p.panel(-0.88, 1.61, 0.15, 0.6, 1.74, stone, 0.35, 0.68);
   for (const x of [-0.57, 0.57]) p.panel(x, 1.61, 0.16, 0.065, 1.74, white);
   p.panel(0, 2.09, 0.17, 2.4, 0.055, white);
@@ -93,12 +106,12 @@ function shop(fabric: number, striped: boolean, distant: boolean) {
   const p = new Parts();
   p.panel(0, 1.6, 0.035, 3.6, 3.2, stone, 0.48, 0.9);
   if (distant) {
-    p.panel(0, 1.32, 0.15, 3.14, 2.4, sea, 0.42, 0.12);
+    p.panel(0, 1.32, 0.15, 3.14, 2.4, sea, 0.42, 0.12, 2);
     p.add(new T.BoxGeometry(3.44, 0.22, 1.34).rotateX(0.32).translate(0, 2.44, 0.78), fabric);
     return p.finish();
   }
   p.box(0, 1.33, 0.08, 3.32, 2.66, 0.12, slate, 0.28);
-  p.panel(0, 1.32, 0.15, 3.14, 2.4, sea, 0.42, 0.12);
+  p.panel(0, 1.32, 0.15, 3.14, 2.4, sea, 0.42, 0.12, 2);
   p.box(-1.04, 0.13, 0.22, 1.15, 0.16, 0.37, stone);
   p.box(-0.52, 1.31, 0.18, 0.09, 2.48, 0.08, cream, 0.74);
   p.box(-0.71, 1.14, 0.21, 0.05, 0.47, 0.08, white);
@@ -130,7 +143,7 @@ function corner(distant: boolean) {
   return p.finish();
 }
 
-export function equipment() {
+export function equipment(dish: boolean) {
   const p = new Parts();
   p.box(-0.38, 0.22, 0, 1.66, 0.46, 1.68, slate, 0.64);
   p.add(new T.CylinderGeometry(0.72, 0.72, 1.56, 12).translate(-0.38, 1.23, 0), stone, 0.54, 1);
@@ -138,6 +151,7 @@ export function equipment() {
     p.add(new T.CylinderGeometry(0.75, 0.75, 0.1, 12).translate(-0.38, y, 0), slate);
   }
   p.add(new T.CylinderGeometry(0.36, 0.76, 0.21, 12).translate(-0.38, 2.11, 0), slate);
+  if (!dish) return p.finish();
   p.box(0.87, 1.12, 0, 0.09, 2.25, 0.09, slate, 0.42);
   p.add(new T.SphereGeometry(0.53, 12, 6).scale(1, 1, 0.18).rotateX(-0.61).translate(0.87, 2.17, 0.12), white);
   p.box(0.87, 2.16, 0.46, 0.06, 0.06, 0.74, slate);
@@ -146,8 +160,12 @@ export function equipment() {
 }
 
 export function modules(distant: boolean) {
+  const eave = new Parts();
+  eave.add(new T.BoxGeometry(3.6, 0.15, 0.86).rotateX(0.49).translate(0, 3.08, 0.32), tile, 0.61, 1);
+  if (!distant) eave.box(0, 2.85, 0.71, 3.6, 0.11, 0.12, stone);
   return {
-    wall: wall(distant), window: windowAxis(distant), corner: corner(distant),
+    wall: wall(distant), window: windowAxis(distant, 0), lit: windowAxis(distant, 1), corner: corner(distant),
+    historic: windowAxis(distant, 0, true), historicLit: windowAxis(distant, 1, true), eave: eave.finish(),
     shopRed: shop(tile, true, distant), shopGreen: shop(green, false, distant),
     shopGold: shop(ochre, true, distant),
     solid: balcony(true, distant), glass: balcony(false, distant),

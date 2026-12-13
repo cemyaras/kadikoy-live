@@ -58,7 +58,7 @@ async function main() {
   });
 
   await loadTiles(scene, environment.seaColor);
-  const apartments = addApartments(scene, camera, seed);
+  const apartments = addApartments(scene, camera, seed, environment.night);
   controls?.addEventListener('change', apartments.update);
   if (debug) window.__facade = apartments.counts;
   renderer.setAnimationLoop((now: number) => {
