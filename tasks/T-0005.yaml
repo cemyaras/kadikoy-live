@@ -22,5 +22,5 @@ acceptance:
   - npm run typecheck
   - npm run build
 budget: { max_credits: 40, max_attempts: 3 }
-status: blocked
-notes: "Error: Kredi bütçesi aşıldı."
+status: done
+notes: "Runner 1. denemede (Astra, 42 kredi) bütçeyi bitirdi; ana oturumda tamamlandı. Cihaz ölçümleri reports/s1-engine.md tablosunda kullanıcıyı bekliyor."
