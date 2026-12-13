@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { MapControls } from 'three/addons/controls/MapControls.js';
 import { createDebugPanel } from './debug';
 import { applyParams, createKl } from './debug/kl';
 import { addApartments } from './render/facade';
@@ -28,10 +29,23 @@ async function main() {
   sun.position.set(10, 20, 8);
   scene.add(sun);
 
-  const { seed } = applyParams(params, camera, sun, scene);
+  const { seed, fixed } = applyParams(params, camera, sun, scene);
   // Kuşbakışında yol ile zemin arasındaki 6 cm'yi derinlik tamponunda ayır.
-  camera.near = Math.max(0.1, camera.position.y / 100);
-  camera.updateProjectionMatrix();
+  const fitNear = () => {
+    camera.near = Math.max(0.1, camera.position.y / 100);
+    camera.updateProjectionMatrix();
+  };
+  fitNear();
+  // Sabit kameralı çekimlerde (?cam=) kontrol kapalı; görüntü deterministik kalır.
+  const controls = fixed ? null : new MapControls(camera, renderer.domElement);
+  if (controls) {
+    controls.enableDamping = true;
+    controls.screenSpacePanning = false;
+    controls.minDistance = 40;
+    controls.maxDistance = 1600;
+    controls.maxPolarAngle = Math.PI * 0.47;
+    controls.addEventListener('change', fitNear);
+  }
   const debug = params.get('debug') === '1' ? createDebugPanel() : null;
   const isWebGPU = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true;
   const backend = isWebGPU ? 'WebGPU' : 'WebGL2';
@@ -48,6 +62,7 @@ async function main() {
   const apartments = addApartments(scene, camera, seed);
   if (debug) console.info(`S3: ${apartments} apartman`);
   renderer.setAnimationLoop((now: number) => {
+    controls?.update();
     renderer.render(scene, camera);
     debug?.tick(now);
     kl.afterRender(now);
