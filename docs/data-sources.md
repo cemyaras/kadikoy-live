@@ -6,7 +6,7 @@ Her kaynak için: kapsam, gerçek/tahmini ayrımı, erişim ve lisans. Doğrulam
 |---|---|---|---|---|---|
 | OpenStreetMap | Bina ayak izi, kat sayısı (%11), yollar, kıyı, ağaçlar (az), T3, vapur rotaları, dükkân POI'leri | Gerçek, eksik | Overpass mirror (`maps.mail.ru` çalıştı; `overpass-api.de` bu IP'yi engelledi), Geofabrik extract | ODbL | ✅ |
 | Overture Maps 2026-11-18.0 | Ek ayak izleri (490 Microsoft ML) | Gerçek/ML | S3 GeoParquet (DuckDB) | ODbL (+ bazı kaynaklar CDLA) | ✅ |
-| GlobalBuildingAtlas (TUM) | Yükseklik tahmini (fallback) | Tahmini (ML, ~3 m) | GitHub `zhu-xlab/GlobalBuildingAtlas`, mediaTUM | Yükseklikler CC BY-NC 4.0 | ⚠️ lisans metni okunmadı |
+| GlobalBuildingAtlas (TUM) | Yükseklik tahmini (fallback) | Tahmini (ML, ~3 m) | GitHub `zhu-xlab/GlobalBuildingAtlas`, mediaTUM | Yükseklikler CC BY-NC 4.0 | ⚠️ README lisans notu okundu (T-0003): ODbL poligon / CC BY-NC 4.0 poligon+yükseklik, birleştirme lisans etkisi yaratabilir; tam hukuki onay bekliyor |
 | Copernicus GLO-30 | Arazi | Gerçek ama kaba (30 m, yüzey modeli) | AWS Open Data | Ücretsiz, atıf | ⚠️ |
 | İBB Açık Veri | GTFS (IETT, toplu taşıma) | Gerçek | CKAN API (`data.ibb.gov.tr`) | `ibb-license` | ✅ var / ⚠️ lisans metni |
 | Open-Meteo | Canlı hava | Gerçek (model) | Tarayıcıdan doğrudan (CORS açık) | Ticari olmayan kullanım ücretsiz | ✅ |
