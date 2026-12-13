@@ -1,7 +1,7 @@
 id: T-0013
 title: A2 tarihi ve modern Kadıköy iskeleleri
 type: graphics
-depends_on: [T-0010]
+depends_on: [ T-0010 ]
 touches:
   - compiler/geometry.py
   - compiler/index.ts
@@ -38,5 +38,5 @@ acceptance:
   - npm run shots -- --cams golden
   - test -s reports/a2-piers.md
 budget: { max_credits: 200, max_attempts: 3 }
-status: pending
-notes: ""
+status: done
+notes: "1. denemede kontroller geçti, main ile birleştirildi."
