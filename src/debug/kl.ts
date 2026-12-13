@@ -22,9 +22,6 @@ declare global {
 
 export interface SceneParams {
   seed: number;
-  hour: number | null;
-  weather: string;
-  fixed: boolean;
 }
 
 const WINDOW = 120;
@@ -45,11 +42,8 @@ export function applyParams(
     }
   }
 
-  const tParam = params.get('t');
-  const hour = tParam !== null && Number.isFinite(Number(tParam)) ? Number(tParam) : null;
-  const weather = params.get('weather') ?? 'clear';
   const seed = Number(params.get('seed') ?? 0) || 0;
-  return { seed, hour, weather, fixed: cam !== null };
+  return { seed };
 }
 
 export function createKl(renderer: THREE.WebGPURenderer, backend: string) {
