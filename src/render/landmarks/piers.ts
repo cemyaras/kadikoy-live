@@ -1,8 +1,8 @@
 import * as T from 'three/webgpu';
 import { attribute, color } from 'three/tsl';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { landmarks } from '../../../compiler/landmarks';
 import type { createEnvironment } from '../environment';
+import { Parts } from './parts';
 
 const { historicPier, modernPier } = landmarks;
 const white = 0xfff9e9, stone = 0xbdb3a2, cream = 0xe6dac3, slate = 0x6f7a80;
@@ -17,26 +17,6 @@ export const ferryBerth = {
     .add(new T.Vector3(modernPier.x, 0, modernPier.z)),
   direction: new T.Vector3(0, 0, 1).applyMatrix4(rotation),
 };
-
-class Parts {
-  pieces: T.BufferGeometry[] = [];
-  frame = new T.Matrix4();
-
-  add(g: T.BufferGeometry, x: number, y: number, z: number, tint: number, glow = 0) {
-    g.translate(x, y, z).applyMatrix4(this.frame);
-    const n = g.getAttribute('position').count;
-    const rgb = new T.Color(tint);
-    const colors = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) rgb.toArray(colors, 3 * i);
-    g.setAttribute('color', new T.BufferAttribute(colors, 3));
-    g.setAttribute('glow', new T.BufferAttribute(new Float32Array(n).fill(glow), 1));
-    this.pieces.push(g.index ? g.toNonIndexed() : g);
-  }
-
-  box(x: number, y: number, z: number, w: number, h: number, d: number, tint: number, glow = 0) {
-    this.add(new T.BoxGeometry(w, h, d), x, y, z, tint, glow);
-  }
-}
 
 function historic() {
   const p = new Parts();
@@ -147,12 +127,6 @@ function modern() {
 export function addPiers(scene: T.Scene, night: ReturnType<typeof createEnvironment>['night']) {
   const material = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8 });
   material.emissiveNode = color(0xffb25e).mul(attribute('glow', 'float')).mul(night);
-  for (const [site, model] of [[historicPier, historic()], [modernPier, modern()]] as const) {
-    const mesh = new T.Mesh(mergeGeometries(model.pieces), material);
-    mesh.name = site.id;
-    mesh.position.set(site.x, 0, site.z);
-    mesh.rotation.y = site.yaw;
-    mesh.castShadow = mesh.receiveShadow = true;
-    scene.add(mesh);
-  }
+  historic().place(scene, historicPier, material);
+  modern().place(scene, modernPier, material);
 }

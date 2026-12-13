@@ -4,6 +4,8 @@ import { createDebugPanel } from './debug';
 import { applyParams, createKl } from './debug/kl';
 import { createEnvironment, weatherParams } from './render/environment';
 import { addApartments } from './render/facade';
+import { addBazaar } from './render/landmarks/bazaar';
+import { addBull } from './render/landmarks/bull';
 import { addPiers } from './render/landmarks/piers';
 import { loadTiles } from './tiles';
 
@@ -60,6 +62,8 @@ async function main() {
 
   await loadTiles(scene, environment.seaColor);
   addPiers(scene, environment.night);
+  addBazaar(scene, environment.night);
+  addBull(scene);
   const apartments = addApartments(scene, camera, seed, environment.night);
   controls?.addEventListener('change', apartments.update);
   if (debug) window.__facade = apartments.counts;

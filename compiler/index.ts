@@ -27,6 +27,13 @@ const { crs, origin, snapshot, heights, matches, polygons }: Geometry = JSON.par
   ...Object.values(landmarks).map(({ id }) => id),
 ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024 }));
 
+for (const site of Object.values(landmarks)) {
+  const match = matches.find(([id]) => id === site.id);
+  if (!match || Math.hypot(match[1] - site.x, match[2] - site.z) > 0.5) {
+    throw new Error(`Özel obje ile bina merkezi eşleşmiyor: ${site.id}`);
+  }
+}
+
 const grid = new Map<string, { bounds: number[]; meshes: Map<Layer, Mesh> }>();
 const ao = new WallAO(size);
 for (const [i, j, layer, height, rings] of polygons) {
