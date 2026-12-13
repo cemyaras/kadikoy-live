@@ -59,10 +59,8 @@ async function main() {
 
   await loadTiles(scene, environment.seaColor);
   const apartments = addApartments(scene, camera, seed);
-  for (const object of scene.children) {
-    if (object instanceof THREE.InstancedMesh) object.receiveShadow = true;
-  }
-  if (debug) console.info(`S3: ${apartments} apartman`);
+  controls?.addEventListener('change', apartments.update);
+  if (debug) window.__facade = apartments.counts;
   renderer.setAnimationLoop((now: number) => {
     controls?.update();
     renderer.render(scene, camera);

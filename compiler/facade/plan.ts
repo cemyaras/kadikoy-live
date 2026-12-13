@@ -1,6 +1,8 @@
 import { Box2, ShapeUtils, Vector2, type BufferGeometry } from 'three/webgpu';
 
 interface Footprint {
+  geometry: BufferGeometry;
+  vertices: number[];
   ring: Vector2[];
   bounds: Box2;
   height: number;
@@ -12,9 +14,8 @@ export interface Front {
   yaw: number;
 }
 
-export interface Apartment {
+export interface Apartment extends Pick<Footprint, 'geometry' | 'vertices' | 'height'> {
   id: string;
-  height: number;
   roof: Vector2;
   fronts: Front[];
 }
@@ -25,29 +26,31 @@ function footprints(geometry: BufferGeometry): Footprint[] {
   const index = geometry.index;
   if (!index) throw new Error('S2: bina indisleri eksik');
   const p = geometry.getAttribute('position');
-  const edges = new Map<number, { end: number; height: number }>();
+  const edges = new Map<number, { end: number; top: number }>();
   for (let i = 0; i < index.count; i += 3) {
     for (let j = 0; j < 3; j++) {
       const start = index.getX(i + j);
       const end = index.getX(i + (j + 1) % 3);
       if (p.getY(start) || p.getY(end)) continue;
-      edges.set(start, { end, height: p.getY(index.getX(i + (j + 2) % 3)) });
+      edges.set(start, { end, top: index.getX(i + (j + 2) % 3) });
       break;
     }
   }
   const result: Footprint[] = [];
-  for (const [first, { height }] of edges) {
+  for (const [first, { top }] of edges) {
     const ring: Vector2[] = [];
+    const vertices: number[] = [];
     let current = first;
     do {
       const edge = edges.get(current);
       if (!edge) throw new Error('S2: açık bina halkası');
+      vertices.push(current, edge.top);
       ring.push(new Vector2(p.getX(current), p.getZ(current)));
       edges.delete(current);
       current = edge.end;
     } while (current !== first);
     if (ShapeUtils.isClockWise(ring)) {
-      result.push({ ring, height, bounds: new Box2().setFromPoints(ring) });
+      result.push({ geometry, vertices, ring, height: p.getY(top), bounds: new Box2().setFromPoints(ring) });
     }
   }
   return result;
@@ -102,7 +105,7 @@ export function planApartments(geometries: BufferGeometry[], onRoad: (p: Vector2
     if (!fronts.length) continue;
     // S2 katmanında OSM kimliği yok; başlangıç köşesinden bağımsız yerel özellik kimliği.
     const id = ring.map(p => `${p.x},${p.y}`).sort().join(';');
-    apartments.push({ id, height, roof, fronts });
+    apartments.push({ id, height, roof, fronts, geometry: building.geometry, vertices: building.vertices });
   }
   return apartments;
 }
