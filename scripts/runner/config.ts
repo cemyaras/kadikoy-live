@@ -21,4 +21,5 @@ export const minCredits = 30;
 export const header = `AGENTS.md kurallarına göre aşağıdaki görevi uygula. Yalnızca touches kapsamını değiştir.
 Görev ve durum dosyalarını, commit ve merge işlemlerini runner yönetir. Git push yapma.
 data/, dist/, logs/, *.parquet, *.glb, *.ktx2 ve büyük JSON/GeoJSON dosyalarını okuma.
-Onaylanmamış bağımlılık, veri kaynağı, lisans, ADR veya bütçe değişikliği yapma.`;
+Onaylanmamış bağımlılık, veri kaynağı, lisans, ADR veya bütçe değişikliği yapma.
+Bitirmeden önce oluşturduğun geçici dosya ve dizinleri sil; kapsam dışındaki bir dosyaya ihtiyaç duyarsan geçici çözüm yazma, görev notuna yaz.`;
