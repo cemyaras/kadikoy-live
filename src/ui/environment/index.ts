@@ -1,5 +1,6 @@
 import { getDict } from '../../i18n';
 import { modes, type EnvironmentState } from '../../sim/environment';
+import { createLiveWeather, type LiveStatus } from '../../sim/environment/live';
 
 export function addEnvironmentControls(state: EnvironmentState) {
   const dict = getDict();
@@ -18,10 +19,24 @@ export function addEnvironmentControls(state: EnvironmentState) {
   time.setAttribute('aria-label', dict.environment.time);
   const weather = document.createElement('select');
   weather.setAttribute('aria-label', dict.environment.weather);
+  weather.add(new Option(dict.liveWeather.option, 'live'));
   for (const mode of modes) weather.add(new Option(dict.weather[mode], mode));
   weather.value = state.weather;
   time.style.cssText = weather.style.cssText = 'height:40px;border:0;border-radius:7px;padding:0 6px;font-size:16px';
-  panel.append(label, time, weather);
+  const status = document.createElement('div');
+  status.setAttribute('role', 'status');
+  status.style.cssText = 'flex-basis:100%;text-align:center;font-size:12px;opacity:.85';
+  status.hidden = true;
+  const source = document.createElement('a');
+  source.href = 'https://open-meteo.com/';
+  source.target = '_blank';
+  source.rel = 'noopener noreferrer';
+  source.style.color = 'inherit';
+  source.textContent = dict.liveWeather.source;
+  const message = document.createElement('span');
+  status.append(message, ' · ', source);
+  const liveWeather = createLiveWeather(state, (result: LiveStatus) => { message.textContent = dict.liveWeather[result]; });
+  panel.append(label, time, weather, status);
   document.body.append(panel);
 
   function sync() {
@@ -36,7 +51,15 @@ export function addEnvironmentControls(state: EnvironmentState) {
     if (time.value) state.manual = time.valueAsNumber / 3600000;
     else sync();
   };
-  weather.onchange = () => { state.weather = modes[weather.selectedIndex]; };
+  weather.onchange = () => {
+    const isLive = weather.value === 'live';
+    status.hidden = !isLive;
+    if (isLive) liveWeather.start();
+    else {
+      liveWeather.stop();
+      state.weather = weather.value as (typeof modes)[number];
+    }
+  };
   time.disabled = live.checked;
   sync();
   return () => { if (live.checked) sync(); };

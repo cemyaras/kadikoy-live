@@ -7,7 +7,7 @@ const presets = {
   snow:     { cloud: 0.82, visibility: 450,  rain: 0,    snow: 0.8 },
   fog:      { cloud: 1,    visibility: 120,  rain: 0,    snow: 0 },
 };
-type Weather = keyof typeof presets;
+export type Weather = keyof typeof presets;
 export const modes = Object.keys(presets) as Weather[];
 
 const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', timeStyle: 'medium', hourCycle: 'h23' });
