@@ -1,7 +1,7 @@
 id: T-0002
 title: Web uygulaması iskeleti ve smoke testi
 type: standard
-depends_on: [T-0001]
+depends_on: [ T-0001 ]
 touches:
   - package.json
   - package-lock.json
@@ -28,5 +28,5 @@ acceptance:
   - npm run build
   - npm run test:smoke
 budget: { max_credits: 30, max_attempts: 3 }
-status: pending
-notes: ""
+status: blocked
+notes: "npm run test:smoke başarısız:     Error Context: test-results/smoke-sayfa-açılır-canvas-var-konsolda-hata-yok/error-context.md    1 failed     tests/smoke.spec.ts:3:1 › sayfa açılır, canvas var, konsolda hata yok ────────────────────────── Copilot CLI en az 30 kredi istiyor; bütçe artırımı için insan onayı gerekli."
