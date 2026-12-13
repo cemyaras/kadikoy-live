@@ -28,5 +28,5 @@ acceptance:
   - npm run build
   - npm run test:smoke
 budget: { max_credits: 30, max_attempts: 3 }
-status: blocked
-notes: "npm run test:smoke başarısız:     Error Context: test-results/smoke-sayfa-açılır-canvas-var-konsolda-hata-yok/error-context.md    1 failed     tests/smoke.spec.ts:3:1 › sayfa açılır, canvas var, konsolda hata yok ────────────────────────── Copilot CLI en az 30 kredi istiyor; bütçe artırımı için insan onayı gerekli."
+status: done
+notes: "Runner 2. denemede yalnızca Playwright tarayıcısı eksik olduğu için kaldı; ana oturumda tarayıcı kuruldu, @types/three eklendi (any shim kaldırıldı), three 0.187; kontroller geçti, d3b032d."

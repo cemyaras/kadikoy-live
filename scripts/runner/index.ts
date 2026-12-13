@@ -113,6 +113,9 @@ async function execute(tasks: Entry[], entry: Entry, dry: boolean) {
       if (usage.error) throw Error(usage.error);
       const lines = inspect(cwd, base, touches);
       reviewRequired ||= lines > 300;
+      if (git(cwd, "diff", "--cached", "--name-only", base, "--", "package.json", "package-lock.json")) {
+        await run(cwd, "npm", ["install", "--no-audit", "--no-fund"]);
+      }
       for (const check of task.acceptance) {
         const result = await run(cwd, "sh", ["-c", `exec 2>&1\n${check}`]);
         checks.push({ command: check, ...result });

@@ -3,7 +3,7 @@
 | Görev | Başlık | Durum |
 |---|---|---|
 | T-0001 | Harness runner v0 | done |
-| T-0002 | Web uygulaması iskeleti ve smoke testi | blocked |
+| T-0002 | Web uygulaması iskeleti ve smoke testi | done |
 | T-0003 | Altın sahne veri denetimi | pending |
 | T-0004 | Sabit kamera ekran görüntüsü ve metrik aracı | pending |
 | T-0005 | S1 motor spike'ı | pending |
