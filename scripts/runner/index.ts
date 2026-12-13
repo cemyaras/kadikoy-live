@@ -160,11 +160,21 @@ async function start() {
   const args = process.argv.slice(2);
   const dry = args.includes("--dry-run");
   const [id] = args.filter(a => a !== "--dry-run");
-  if (!id || args.length !== (dry ? 2 : 1)) throw Error("npm run task -- <T-XXXX|next> [--dry-run]");
+  if (!id || args.length !== (dry ? 2 : 1)) throw Error("npm run task -- <T-XXXX|next|all> [--dry-run]");
+  if (id === "all" && !dry) {
+    for (;;) {
+      const tasks = loadTasks();
+      const entry = tasks.find(({ task }) => task.status === "pending" &&
+        task.depends_on.every(dep => tasks.some(t => t.task.id === dep && t.task.status === "done")));
+      if (!entry) return console.log("Çalıştırılabilir görev kalmadı.");
+      await execute(tasks, entry, false);
+      if (entry.task.status !== "done") return;
+    }
+  }
   const tasks = loadTasks();
   const ready = ({ task }: Entry) => task.status === "pending" &&
     task.depends_on.every(dep => tasks.some(t => t.task.id === dep && t.task.status === "done"));
-  const entry = tasks.find(t => id === "next" ? ready(t) : t.task.id === id);
+  const entry = tasks.find(t => id === "next" || id === "all" ? ready(t) : t.task.id === id);
   if (!entry) throw Error(`Uygun görev bulunamadı: ${id}`);
   if (!dry && !ready(entry)) throw Error(`${id} pending değil veya bağımlılıkları tamamlanmamış.`);
   await execute(tasks, entry, dry);

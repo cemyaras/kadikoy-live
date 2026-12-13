@@ -19,7 +19,7 @@ context:
 goal: |
   docs/harness.md'de tanımlanan runner'ın ilk sürümünü yaz (Node + TypeScript, tsx ile çalışır, ~300 satır hedef).
   v0 kapsamı:
-    - `npm run task -- <id>`: tek görevi çalıştırır; `npm run task -- next`: bağımlılıkları bitmiş ilk pending görevi seçer.
+    - `npm run task -- <id>`: tek görevi çalıştırır; `npm run task -- next`: bağımlılıkları bitmiş ilk pending görevi seçer; `all`: görevleri sırayla, biri done olmayana kadar çalıştırır.
     - Görev YAML'ını okur ve doğrular (şemaya uymayan görevi reddeder).
     - Git worktree açar (.worktrees/<id>), sabit istem başlığı + görev + context dosyalarıyla `copilot -p` çağırır.
       Bayraklar: --model, --effort, --max-ai-credits, --no-ask-user, --session-id <uuid>, --output-format json, --share.

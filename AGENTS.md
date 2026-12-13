@@ -36,4 +36,4 @@ Görev dosyası (`tasks/T-XXXX.yaml`) çalışma tanımındır. `context` listes
 - `npm run build` — üretim derlemesi (`dist/`)
 - `npm run typecheck` — runner, uygulama ve test tip denetimi
 - `npm run test:smoke` — Playwright smoke testi
-- `npm run task` — harness runner
+- `npm run task -- <id|next|all>` — harness runner (`all`: ilk takılan göreve kadar zincir)
