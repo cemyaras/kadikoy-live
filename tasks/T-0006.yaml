@@ -3,6 +3,7 @@ title: S2 altın sahne veri derlemesi (gri kutu)
 type: architecture
 depends_on: [T-0003, T-0002]
 touches:
+  - src/main.ts
   - pipeline/**
   - compiler/**
   - src/tiles/**

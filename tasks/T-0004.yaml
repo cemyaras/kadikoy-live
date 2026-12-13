@@ -25,5 +25,5 @@ acceptance:
   - npm run typecheck
   - npm run shots -- --cams smoke
 budget: { max_credits: 30, max_attempts: 3 }
-status: blocked
-notes: "Error: Kredi bütçesi aşıldı."
+status: done
+notes: "Runner 1. denemede kapsam hatası (src/main.ts touches dışında) nedeniyle bütçeyi bitirdi; ana oturumda tamamlandı: hooks geçici çözümü kaldırıldı, kl.ts main.ts'e bağlandı."

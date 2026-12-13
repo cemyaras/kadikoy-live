@@ -37,3 +37,4 @@ Görev dosyası (`tasks/T-XXXX.yaml`) çalışma tanımındır. `context` listes
 - `npm run typecheck` — runner, uygulama ve test tip denetimi
 - `npm run test:smoke` — Playwright smoke testi
 - `npm run task -- <id|next|all>` — harness runner (`all`: ilk takılan göreve kadar zincir)
+- `npm run shots -- --cams <set> [--compare]` — sabit kamera görüntüleri ve metrikler (`reports/shots/`, `reports/metrics.json`)

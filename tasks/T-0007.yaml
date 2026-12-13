@@ -3,6 +3,7 @@ title: S3 Kadıköy apartmanı kit denemesi
 type: graphics
 depends_on: [T-0006]
 touches:
+  - src/main.ts
   - compiler/facade/**
   - src/render/facade/**
   - assets/kits/apartment/**
