@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { matchesGlob } from "node:path";
 import { classify, command, invoke, run } from "./cli.js";
 import { minCredits } from "./config.js";
@@ -75,6 +75,9 @@ async function execute(tasks: Entry[], entry: Entry, dry: boolean) {
   mkdirSync("logs", { recursive: true });
   const base = main("rev-parse", "main");
   main("worktree", "add", "--detach", cwd, base);
+  if (existsSync(`${cwd}/package-lock.json`)) {
+    execFileSync("npm", ["ci", "--no-audit", "--no-fund"], { cwd, stdio: "inherit" });
+  }
   task.type ||= classify(entry, cwd, false);
   save(tasks, entry, "running", task.notes);
   let spent = 0;

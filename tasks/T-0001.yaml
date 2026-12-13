@@ -25,6 +25,8 @@ goal: |
       Bayraklar: --model, --effort, --max-ai-credits, --no-ask-user, --session-id <uuid>, --output-format json, --share.
       `git push` reddedilir (--deny-tool).
     - type → model/effort tablosu harness.md §5'ten; tek bir config dosyasında.
+      `type` boşsa runner görevi `copilot -p --decision` (mechanical|standard|graphics|architecture) ile
+      sınıflandırır ve sonucu görev dosyasına yazar; decision başarısız olursa `standard` kullanır.
     - Acceptance komutlarını worktree içinde çalıştırır; çıktının son 80 satırını saklar.
     - Geçerse: worktree'deki değişiklikleri commit eder ve yerel main'e merge eder (fast-forward veya merge commit; push yok). Çakışmada blocked.
     - Kalırsa: harness.md §6'daki tekrar deneme ve eskalasyon (en fazla max_attempts).
@@ -39,5 +41,5 @@ acceptance:
   - npm run typecheck
   - npm run task -- T-0002 --dry-run
 budget: { max_credits: 60, max_attempts: 2 }
-status: pending
-notes: ""
+status: done
+notes: "Elle çalıştırıldı (Astra 6.3, high); 2c4764e. Runner düzeltmeleri: worktree npm ci, --assisted-approval."

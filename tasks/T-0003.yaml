@@ -23,6 +23,6 @@ goal: |
 acceptance:
   - python -m pipeline.audit --offline-ok
   - test -s reports/data-audit.md
-budget: { max_credits: 20, max_attempts: 3 }
+budget: { max_credits: 30, max_attempts: 3 }
 status: pending
 notes: ""

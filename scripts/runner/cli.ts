@@ -37,7 +37,7 @@ export function command({ task, doc }: Entry, attempt: number, session: string, 
   const name = `${task.id}-${session}-${attempt}`;
   const usageFile = resolve(".worktrees", `${name}.json`);
   const args = ["-p", prompt, "--model", model, "--effort", effort, "--max-ai-credits", String(limit),
-    "--no-ask-user", "--session-id", session, "--output-format", "json", "--usage-output-file", usageFile,
+    "--no-ask-user", "--assisted-approval", "--session-id", session, "--output-format", "json", "--usage-output-file", usageFile,
     `--share=${resolve("logs", `${name}.md`)}`, "--deny-tool", "shell(git push)",
     ...["data/**", "dist/**", "logs/**", "*.parquet", "*.glb", "*.ktx2"].flatMap(p => ["--deny-tool", `read(${p})`]),
     ...task.touches.flatMap(p => ["--allow-tool", `write(${p})`]),

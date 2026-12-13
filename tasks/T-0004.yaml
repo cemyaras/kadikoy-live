@@ -24,6 +24,6 @@ goal: |
 acceptance:
   - npm run typecheck
   - npm run shots -- --cams smoke
-budget: { max_credits: 25, max_attempts: 3 }
+budget: { max_credits: 30, max_attempts: 3 }
 status: pending
 notes: ""
