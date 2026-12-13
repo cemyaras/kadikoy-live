@@ -1,7 +1,7 @@
 id: T-0004
 title: Sabit kamera ekran görüntüsü ve metrik aracı
 type: standard
-depends_on: [T-0002]
+depends_on: [ T-0002 ]
 touches:
   - scripts/shots/**
   - src/debug/**
@@ -25,5 +25,5 @@ acceptance:
   - npm run typecheck
   - npm run shots -- --cams smoke
 budget: { max_credits: 30, max_attempts: 3 }
-status: pending
-notes: ""
+status: blocked
+notes: "Error: Kredi bütçesi aşıldı."
