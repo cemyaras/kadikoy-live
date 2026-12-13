@@ -1,0 +1,9 @@
+{
+  "threshold": 0.98,
+  "sets": {
+    "smoke": [
+      { "name": "overview", "position": [8, 6, 12], "target": [0, 1, 0], "fov": 60, "time": 14, "weather": "clear", "seed": 1 },
+      { "name": "low-dusk", "position": [-6, 2, 7], "target": [0, 1, 0], "fov": 50, "time": 18.5, "weather": "fog", "seed": 1 }
+    ]
+  }
+}
