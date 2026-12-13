@@ -1,0 +1,69 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+import { MeshoptEncoder } from 'meshoptimizer/encoder';
+import { glb } from './glb.js';
+import { Mesh, type Layer, type Rings } from './mesh.js';
+
+const { values } = parseArgs({ options: { area: { type: 'string' } } });
+if (values.area !== 'golden') throw new Error('Kullanım: npm run compile -- --area golden');
+
+const start = performance.now();
+const size = 250;
+const root = 'dist/tiles';
+interface Geometry {
+  crs: string;
+  origin: [number, number];
+  snapshot: string;
+  heights: Record<string, number>;
+  polygons: [number, number, Layer, number, Rings][];
+}
+
+const { crs, origin, snapshot, heights, polygons }: Geometry = JSON.parse(execFileSync('uv', [
+  'run', '--with-requirements', 'pipeline/requirements.txt', 'python', '-m', 'compiler.geometry', String(size),
+], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024 }));
+
+const grid = new Map<string, { bounds: number[]; meshes: Map<Layer, Mesh> }>();
+for (const [i, j, layer, height, rings] of polygons) {
+  const id = `${i}_${j}`;
+  const bounds = [i * size, -(j + 1) * size, (i + 1) * size, -j * size];
+  const tile = grid.get(id) ?? { bounds, meshes: new Map<Layer, Mesh>() };
+  const mesh = tile.meshes.get(layer) ?? new Mesh();
+  mesh.add(rings, height, layer === 'buildings');
+  tile.meshes.set(layer, mesh);
+  grid.set(id, tile);
+}
+if (!grid.size) throw new Error('Karo üretilmedi');
+
+await MeshoptEncoder.ready;
+mkdirSync(root, { recursive: true });
+const tiles = Array.from(grid, ([id, { bounds, meshes }]) => {
+  const uri = `${id}.glb`;
+  const bytes = glb(meshes);
+  writeFileSync(`${root}/${uri}`, bytes);
+  return { id, bounds, lod: 0, uri, bytes: bytes.length };
+});
+const manifest = { version: 1, area: values.area, crs, origin, snapshot, tileSize: size, tiles };
+writeFileSync(`${root}/manifest.json`, JSON.stringify(manifest, null, 2) + '\n');
+
+const elapsed = ((performance.now() - start) / 1000).toFixed(2);
+const total = tiles.reduce((sum, tile) => sum + tile.bytes, 0);
+const report = [
+  '# S2 — Altın sahne gri kutu', '',
+  `\`npm run compile -- --area golden\` · © OpenStreetMap katkıcıları (ODbL), ${snapshot}.`,
+  `GeoParquet: ${crs}; sahne orijini (doğu, kuzey): ${origin.map(v => v.toFixed(3)).join(', ')} m.`,
+  'Manifest sınırları [minX, minZ, maxX, maxZ], X doğu, Z güney. Tek LOD, GLB + EXT_meshopt_compression.',
+  '',
+  `**${tiles.length} karo** (${size} × ${size} m), toplam **${total} bayt**. GIS ve derleme: **${elapsed} sn**.`,
+  '', '| Karo | GLB (bayt) |', '|---|---:|',
+  ...tiles.map(t => `| ${t.id} | ${t.bytes} |`),
+  '', '## Bina yükseklikleri (karo kesiminden önce)', '',
+  '| height_source | Adet |', '|---|---:|',
+  ...['osm_height', 'osm_levels', 'gba', 'rule'].map(k => `| ${k} | ${heights[k] ?? 0} |`),
+  '', 'GBA lisans onayı beklediği için kullanılmadı. OSM yüksekliği veya kat sayısı yoksa',
+  'bina tipi ve OSM kimliğiyle belirlenen kat sayısı kullanıldı (3,2 m/kat).',
+  'Ayak izi olmayan nokta binalar dahil edilmedi.', '',
+];
+mkdirSync('reports', { recursive: true });
+writeFileSync('reports/s2-compile.md', report.join('\n'));
+console.log(`${tiles.length} karo · ${total} bayt · ${elapsed} sn`);

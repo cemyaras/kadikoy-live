@@ -1,6 +1,7 @@
 """Sabitlenmiş kaynak sürümleri ve altın sahne kutusu."""
 
 W, E, S, N = 29.0215, 29.0300, 40.9885, 40.9940
+OSM_SNAPSHOT = "2026-12-13T00:00:00Z"
 OVERTURE_RELEASE = "2026-11-18.0"
 OVERTURE_URL = (
     f"s3://overturemaps-us-west-2/release/{OVERTURE_RELEASE}"

@@ -5,10 +5,11 @@
   "scripts": {
     "task": "tsx scripts/runner/index.ts",
     "dev": "vite",
-    "build": "vite build",
-    "typecheck": "tsc -p tsconfig.runner.json && tsc -p tsconfig.json && tsc -p tsconfig.tests.json",
+    "build": "vite build --no-emptyOutDir",
+    "compile": "tsx compiler/index.ts",
+    "typecheck": "tsc -p tsconfig.runner.json && tsc -p tsconfig.json && tsc -p tsconfig.tests.json && tsc -p compiler/tsconfig.json",
     "test:smoke": "playwright test",
-    "shots": "tsx scripts/shots/index.ts"
+    "shots": "tsx compiler/shots.ts"
   },
   "dependencies": {
     "three": "^0.187.0"
