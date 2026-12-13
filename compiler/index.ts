@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
 import { WallAO } from './ao.js';
 import { glb } from './glb.js';
+import { landmarks } from './landmarks/index.js';
 import { Mesh, type Layer, type Rings } from './mesh.js';
 
 const { values } = parseArgs({ options: { area: { type: 'string' } } });
@@ -17,11 +18,13 @@ interface Geometry {
   origin: [number, number];
   snapshot: string;
   heights: Record<string, number>;
+  matches: [string, number, number][];
   polygons: [number, number, Layer, number, Rings][];
 }
 
-const { crs, origin, snapshot, heights, polygons }: Geometry = JSON.parse(execFileSync('uv', [
+const { crs, origin, snapshot, heights, matches, polygons }: Geometry = JSON.parse(execFileSync('uv', [
   'run', '--with-requirements', 'pipeline/requirements.txt', 'python', '-m', 'compiler.geometry', String(size),
+  ...Object.values(landmarks).map(({ id }) => id),
 ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024 }));
 
 const grid = new Map<string, { bounds: number[]; meshes: Map<Layer, Mesh> }>();
@@ -68,6 +71,9 @@ const report = [
   '', 'GBA lisans onayı beklediği için kullanılmadı. OSM yüksekliği veya kat sayısı yoksa',
   'bina tipi ve OSM kimliğiyle belirlenen kat sayısı kullanıldı (3,2 m/kat).',
   'Ayak izi olmayan nokta binalar dahil edilmedi.', '',
+  '## Özel objeler', '',
+  'Yükseklik sayıları kanoniktir. Karo kesiminden önce yalnızca şu gri kütleler çıkarıldı (merkez X, Z):', '',
+  ...matches.map(([id, x, z]) => `- \`${id}\`: ${x}, ${z} m`), '',
 ];
 mkdirSync('reports', { recursive: true });
 writeFileSync('reports/s2-compile.md', report.join('\n'));

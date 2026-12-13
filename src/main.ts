@@ -4,6 +4,7 @@ import { createDebugPanel } from './debug';
 import { applyParams, createKl } from './debug/kl';
 import { createEnvironment, weatherParams } from './render/environment';
 import { addApartments } from './render/facade';
+import { addPiers } from './render/landmarks/piers';
 import { loadTiles } from './tiles';
 
 const params = new URLSearchParams(location.search);
@@ -58,6 +59,7 @@ async function main() {
   });
 
   await loadTiles(scene, environment.seaColor);
+  addPiers(scene, environment.night);
   const apartments = addApartments(scene, camera, seed, environment.night);
   controls?.addEventListener('change', apartments.update);
   if (debug) window.__facade = apartments.counts;

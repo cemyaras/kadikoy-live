@@ -10,7 +10,7 @@ from pipeline.golden import CANONICAL, CRS, LAYERS, project, promote
 from pipeline.sources import OSM_SNAPSHOT
 
 
-def surfaces(con):
+def surfaces(con, landmark_ids):
     for name in LAYERS:
         con.execute(f"""CREATE VIEW {name} AS SELECT * EXCLUDE (geometry),
             geometry::GEOMETRY AS geom FROM read_parquet('{CANONICAL}/{name}.parquet')""")
@@ -32,8 +32,12 @@ def surfaces(con):
     if len(areas) != 2 or len(dict(areas)) != 2:
         raise ValueError(f"Kıyı kara ve denizi ayırmadı: alanlar={areas}")
     print(f"deniz: {dict(areas)[True]} m², kara: {dict(areas)[False]} m²", file=sys.stderr)
+    con.execute("""CREATE TEMP TABLE replacements AS
+        SELECT id, ST_Centroid(geom) AS center FROM buildings
+        WHERE id IN (SELECT unnest(?::VARCHAR[]))""", [landmark_ids])
     con.execute("""CREATE TABLE surfaces AS
         SELECT 'buildings' AS layer, id, height, geom FROM buildings
+        ANTI JOIN replacements USING (id)
         UNION ALL
         SELECT IF(sea, 'sea', 'land'), '', 0, geom FROM regions
         UNION ALL
@@ -48,6 +52,8 @@ def export(con, size):
         FROM area""").fetchone()
     counts = dict(con.execute("""SELECT height_source, count(*) FROM buildings
         GROUP BY 1 ORDER BY 1""").fetchall())
+    matches = con.execute("""SELECT id, round(ST_X(center)-ST_X(origin), 2),
+        round(ST_Y(origin)-ST_Y(center), 2) FROM replacements, area ORDER BY id""").fetchall()
     polygons = con.execute(f"""WITH grid AS (
         SELECT i, j, ST_MakeEnvelope({x} + i * {size}, {y} + j * {size},
             {x} + (i+1) * {size}, {y} + (j+1) * {size}) AS cell
@@ -63,6 +69,7 @@ def export(con, size):
     ORDER BY i, j, layer, id, part.path""").fetchall()
     return {
         "crs": CRS, "origin": [x, y], "snapshot": OSM_SNAPSHOT, "heights": counts,
+        "matches": matches,
         "polygons": [[i, j, layer, h, json.loads(poly)["coordinates"]]
                      for i, j, layer, h, poly in polygons],
     }
@@ -71,10 +78,11 @@ def export(con, size):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("size", type=int)
+    parser.add_argument("landmark_ids", nargs="*")
     args = parser.parse_args()
     with duckdb.connect() as db:
         project(db)
         with redirect_stdout(sys.stderr):
             promote(db)
-        surfaces(db)
+        surfaces(db, args.landmark_ids)
         json.dump(export(db, args.size), sys.stdout, allow_nan=False)
