@@ -41,7 +41,7 @@ export function command({ task, doc }: Entry, attempt: number, session: string, 
     `--share=${resolve("logs", `${name}.md`)}`, "--deny-tool", "shell(git push)",
     ...["data/**", "dist/**", "logs/**", "*.parquet", "*.glb", "*.ktx2"].flatMap(p => ["--deny-tool", `read(${p})`]),
     ...task.touches.flatMap(p => ["--allow-tool", `write(${p})`]),
-    ...["npm", "python", "python3"].flatMap(p => ["--allow-tool", `shell(${p}:*)`])];
+    ...["npm", "npx", "python", "python3", "uv"].flatMap(p => ["--allow-tool", `shell(${p}:*)`])];
   return { model, effort, args, usageFile, print: () => show(args) };
 }
 
