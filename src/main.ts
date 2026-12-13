@@ -8,6 +8,7 @@ import { addBazaar } from './render/landmarks/bazaar';
 import { addBull } from './render/landmarks/bull';
 import { addPiers } from './render/landmarks/piers';
 import { addSea } from './render/sea';
+import { addStreet } from './render/street';
 import { loadTiles } from './tiles';
 
 const params = new URLSearchParams(location.search);
@@ -69,6 +70,8 @@ async function main() {
   addBull(scene);
   const apartments = addApartments(scene, camera, seed, environment.night);
   controls?.addEventListener('change', apartments.update);
+  const updateStreet = addStreet(scene, camera, seed, environment.night);
+  controls?.addEventListener('change', updateStreet);
   if (debug) window.__facade = apartments.counts;
   let start: number | undefined;
   if (fixed) updateSea(startHour * 3600);
