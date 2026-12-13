@@ -20,4 +20,4 @@
 | T-0016 | A2 ağaç ve sokak eşyası havuzları | done |
 | T-0017 | A2 gece gündüz döngüsü ve K9 hava kontrolleri | done |
 | T-0018 | A2 K9 canlı hava bağlantısı | done |
-| T-0019 | A2 altın kamera seti ve referans görüntüler | pending |
+| T-0019 | A2 altın kamera seti ve referans görüntüler | done |
