@@ -1,0 +1,42 @@
+id: T-0015
+title: A2 deniz yüzeyi ve iskeleye yanaşan vapur
+type: graphics
+depends_on: [T-0013]
+touches:
+  - src/render/sea/**
+  - src/render/landmarks/piers.ts
+  - src/main.ts
+  - tests/ferry.spec.ts
+  - reports/s2-compile.md
+  - reports/a2-sea.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/architecture.md
+  - reports/a2-piers.md
+  - src/render/landmarks/piers.ts
+  - src/render/environment/index.ts
+  - src/main.ts
+  - src/debug/kl.ts
+  - compiler/shots.ts
+goal: |
+  Tek vapurlu iskele sahnesini canlandır (≤400 satır değişiklik). Mevcut sea katmanına
+  dünya koordinatlı, karolar arasında kesintisiz TSL dalga ve ışık parıltısı uygula;
+  ortamın açık/kapalı deniz rengini ve ufkunu kullan. Kıyı poligonunu değiştirme.
+  Şehir Hatları vapurunu beyaz üst yapı, koyu alt bant ve siyah başlıklı sarı bacayla
+  özgün, logosuz TS geometrisi olarak kur. İskele bağlantısından su üzerinde yaklaş,
+  yavaşla, yanaş, bekle, kalk ve kesintisiz dön. Tek yerel döngü; tarife, API ve trafik yok.
+  Dalga ve vapur fazı simülasyon zamanından gelsin; sabit çekimde duvar saati/kare
+  sayısı kullanma, gece Rıhtım kamerasında yanaşma görülsün. Testte yanaşma konumunu,
+  döngü sınırını ve aynı zamandaki tekrarlanabilirliği doğrula. reports/a2-sea.md'de
+  iki profilde kıyı, iskele ve vapurun birbirine girmediğini değerlendir.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/ferry.spec.ts
+  - npm run shots -- --cams golden
+  - test -s reports/a2-sea.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

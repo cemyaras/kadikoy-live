@@ -1,0 +1,45 @@
+id: T-0010
+title: A2 altın sahne aydınlatması ve atmosferi
+type: graphics
+depends_on: [T-0009]
+touches:
+  - compiler/index.ts
+  - compiler/mesh.ts
+  - compiler/glb.ts
+  - compiler/ao.ts
+  - src/main.ts
+  - src/debug/kl.ts
+  - src/render/environment/**
+  - src/tiles/index.ts
+  - reports/s2-compile.md
+  - reports/a2-light.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/architecture.md
+  - compiler/mesh.ts
+  - compiler/glb.ts
+  - compiler/index.ts
+  - src/main.ts
+  - src/debug/kl.ts
+  - src/tiles/index.ts
+goal: |
+  Gri kutunun tek güneşli ışık geçişini kur (≤400 satır değişiklik). S2 derlemesinde bina
+  tabanı ve yakın duvarların örtmesine göre basit vertex AO bake et; GLB COLOR_0, meshopt,
+  malzeme adları ve S3'ün kullandığı indisler korunsun. Karo sınırında koyu dikiş üretme.
+  WebGPURenderer + TSL ile sıcak yönlü gölge, gök rengi ortam ışığı, gökyüzü gradyanı
+  ve mesafe sisi kullan; kesik harita kenarını ufuk/deniz rengine yedir. Tek gölge haritası,
+  post-process yok. Mevcut ?t ve ?weather davranışını tek ortam güncellemesine taşı.
+  src/render/environment/index.ts üzerinden saat ve hava parametrelerini (bulut, görüş,
+  yağış) al; gece katsayısı ve deniz rengini paylaş. Canlı veri ve kontroller sonraki iş.
+  reports/a2-light.md'de bake aralığını, öğle/gün batımı/gece farkını, kuşbakışı kenarı
+  ve iki profilin draw call/üçgen değişimini özetle; yazılım FPS'ini cihaz ölçümü sayma.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run shots -- --cams golden
+  - test -s reports/a2-light.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

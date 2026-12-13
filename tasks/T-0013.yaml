@@ -1,0 +1,42 @@
+id: T-0013
+title: A2 tarihi ve modern Kadıköy iskeleleri
+type: graphics
+depends_on: [T-0010]
+touches:
+  - compiler/geometry.py
+  - compiler/index.ts
+  - compiler/landmarks/**
+  - src/render/landmarks/**
+  - src/main.ts
+  - reports/s2-compile.md
+  - reports/a2-piers.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/decisions.md
+  - reports/s2-compile.md
+  - pipeline/golden.py
+  - compiler/geometry.py
+  - compiler/index.ts
+  - src/main.ts
+  - src/render/environment/index.ts
+goal: |
+  İskele çiftini özgün, sade TS geometrileriyle modelle (≤400 satır değişiklik).
+  S2'nin sabit OSM kesiti ve UTM orijininden yararlan; derleyiciden yalnızca küçük
+  konum/ID özeti al. compiler/landmarks/ altında ortak özel obje eşlemesi kur: karşılığı
+  varsa yalnızca eşleşen gri kütleyi karo kesiminden önce dışla; kanonik veriyi değiştirme.
+  src/render/landmarks/piers.ts içinde tarihi iskelede beyaz kemer, kırmızı kırma çatı,
+  küçük kubbe ve sıcak gece ışığı; modern iskelede bej beton, korkuluk ve can simidi
+  kullan. Kıyı yönünü koru, uzaktan iki siluet ayrı okunsun. Vapur için su tarafındaki
+  yanaşma noktası ve yönünü dışa aktar. Marka, fotoğraf dokusu ve yeni kaynak yok.
+  reports/a2-piers.md'de konum dayanağını, eşleşmeleri ve panorama/iskele/gece
+  çekimlerinde su çizgisi ile çakışma kontrolünü özetle.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run shots -- --cams golden
+  - test -s reports/a2-piers.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

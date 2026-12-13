@@ -1,0 +1,50 @@
+id: T-0019
+title: A2 altın kamera seti ve referans görüntüler
+type: graphics
+depends_on: [T-0012, T-0014, T-0015, T-0016, T-0017]
+touches:
+  - package.json
+  - compiler/shots.ts
+  - scripts/shots/cameras.json
+  - scripts/shots/index.ts
+  - reports/shots/baseline/*.png
+  - reports/s2-compile.md
+  - reports/a2-golden.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/decisions.md
+  - docs/architecture.md
+  - reports/a2-environment.md
+  - reports/a2-landmarks.md
+  - reports/a2-sea.md
+  - package.json
+  - compiler/shots.ts
+  - scripts/shots/cameras.json
+  - scripts/shots/index.ts
+goal: |
+  §7 çekimlerini kalıcılaştır (≤400 satır metin değişikliği). compiler/shots.ts'deki
+  geçici kopyalama yolunu kaldır; npm shots doğrudan scripts/shots/index.ts çalıştırsın.
+  scripts/shots/cameras.json'da smoke'u koru, golden'a sabit seed/saat/havayla altı
+  kadraj koy: denizden gün batımı panoraması, öğle Boğa–Altıyol ve çarşı içi sokak,
+  gece Rıhtım ve yanaşan vapur, yağmurlu akşam iskele meydanı, tam kuşbakışı.
+  Otobüs simülasyonu A3'tür. Ayrı weather setinde aynı kadrajı yedi K9 ayarında
+  benzersiz adlarla çek. İki profilde de konuyu kadrajda tut; debug panelini çekimden çıkar.
+  Önce görüntüleri incele, ardından her set için bir kez --update-baseline kullanarak
+  reports/shots/baseline/ altına 12 + 14 PNG koy. Kabulde referansları yenileme;
+  eksik PNG veya eşik altı SSIM başarısız olmalı, eşiği değiştirme.
+  reports/a2-golden.md'ye görüntü dizinini, §8 ilk üç kadrajın tanınabilirlik notlarını,
+  iki profilin sayaçlarını ve ilk yükleme boyutunu taslak bütçelerle karşılaştırarak yaz.
+  Ölçülmeyen cihaz FPS'ini ve insan görsel onayını açık bırak; SSIM onay değildir.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke
+  - npm run shots -- --cams golden
+  - npm run shots -- --cams golden --compare
+  - npm run shots -- --cams weather --compare
+  - test -s reports/a2-golden.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

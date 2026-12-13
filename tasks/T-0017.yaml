@@ -1,0 +1,46 @@
+id: T-0017
+title: A2 gece gündüz döngüsü ve K9 hava kontrolleri
+type: graphics
+depends_on: [T-0010]
+touches:
+  - src/main.ts
+  - src/debug/kl.ts
+  - src/render/environment/**
+  - src/sim/environment/**
+  - src/ui/environment/**
+  - src/i18n/**
+  - tests/environment.spec.ts
+  - reports/s2-compile.md
+  - reports/a2-environment.md
+context:
+  - AGENTS.md
+  - docs/decisions.md
+  - docs/architecture.md
+  - docs/art-bible.md
+  - src/main.ts
+  - src/debug/kl.ts
+  - src/render/environment/index.ts
+  - src/i18n/index.ts
+  - src/i18n/tr.ts
+  - src/i18n/en.ts
+goal: |
+  T-0010 ortamını tek saat/hava durumundan sür (≤400 satır değişiklik). İstanbul gerçek
+  saati ve manuel saat arasında geçiş, gece yarısında kesintisiz güneş/gece katsayısı
+  sağla. K9 manuel ayarları: Açık, Parçalı bulutlu, Kapalı, Yağmurlu, Sağanak/Fırtına,
+  Karlı, Sisli. Bulut, ışık, görüş, deniz tonu ve yağış türü/şiddeti görsel olarak
+  ayrışsın; parametreler yumuşak geçsin. Ağ kullanma; canlı hava ayrı görev.
+  src/sim/environment/index.ts ile src/ui/environment/index.ts üzerinden küçük,
+  mobil uyumlu saat/hava seçicileri bağla; metinler yalnızca tr/en sözlüklerinden.
+  ?t ve ?weather öncelikli; ?cam çekiminde UI gizli, saat, hava ve yağış fazı ilk
+  kareden itibaren sabit olsun. Testte saat kaynağını, yedi modu, dil ve URL önceliğini
+  doğrula. reports/a2-environment.md'ye çekim için yedi URL değerini ve farklarını yaz.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/environment.spec.ts
+  - npm run shots -- --cams golden
+  - test -s reports/a2-environment.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

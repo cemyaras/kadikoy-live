@@ -1,0 +1,38 @@
+id: T-0018
+title: A2 K9 canlı hava bağlantısı
+type: standard
+depends_on: [T-0017]
+touches:
+  - src/main.ts
+  - src/sim/environment/**
+  - src/ui/environment/**
+  - src/i18n/**
+  - tests/environment.spec.ts
+  - reports/s2-compile.md
+context:
+  - AGENTS.md
+  - docs/decisions.md
+  - docs/data-sources.md
+  - ATTRIBUTION.md
+  - src/main.ts
+  - src/sim/environment/index.ts
+  - src/ui/environment/index.ts
+  - tests/environment.spec.ts
+goal: |
+  Canlı veri bağlantısı için insan onayı gerekli; yalnız K9 ve docs/data-sources.md'de
+  onaylı Open-Meteo kapsamını kullan. Yeni kaynak, paket veya lisans gerekiyorsa dur.
+  Mevcut hava seçicisine Canlı ekle (≤400 satır değişiklik). Yalnız bu modda tarayıcı
+  fetch ile Kadıköy için güncel WMO kodunu al, yedi hazır ayara eşle, mevcut yumuşak
+  geçişi kullan. Kaynak atfını göster. Zaman aşımı, geçersiz yanıt ve bağlantı hatasını
+  tr/en sözlükleriyle bildir; son geçerli ayarı ve manuel seçimi koru. Geç gelen yanıt
+  manuel seçimi ezmesin. ?cam veya sabit ?weather ile istek yapma. Playwright'ta ağı
+  taklit ederek eşlemeyi, hata yolunu, mod değişimini ve çekimlerde sıfır isteği doğrula.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/environment.spec.ts
+  - npm run shots -- --cams golden
+budget: { max_credits: 100, max_attempts: 3 }
+status: pending
+notes: ""
