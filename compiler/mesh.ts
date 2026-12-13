@@ -1,4 +1,5 @@
 import { ShapeUtils, Vector2 } from 'three';
+import type { WallAO } from './ao.js';
 
 export const colors = {
   land: 0xbdb3a2,
@@ -12,8 +13,9 @@ export type Rings = [number, number][][];
 export class Mesh {
   positions: number[] = [];
   indices: number[] = [];
+  colors?: Uint8Array;
 
-  add(coords: Rings, height: number, walls: boolean) {
+  add(coords: Rings, height: number, walls?: WallAO) {
     // GeoJSON: doğu/kuzey → sahne: X/-Z. Dış halka saat yönünün tersine.
     const rings = coords.map((points, index) => {
       const ring = points.slice(0, -1).map(([x, y]) => new Vector2(x, y));
@@ -35,6 +37,7 @@ export class Mesh {
       ring.forEach((p, i) => {
         this.positions.push(p.x, 0, -p.y);
         const j = (i + 1) % ring.length;
+        walls.add(p, ring[j], height);
         this.indices.push(bottom + i, bottom + j, start + j, bottom + i, start + j, start + i);
       });
       start += ring.length;

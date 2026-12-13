@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { createDebugPanel } from './debug';
 import { applyParams, createKl } from './debug/kl';
+import { createEnvironment, weatherParams } from './render/environment';
 import { addApartments } from './render/facade';
 import { loadTiles } from './tiles';
 
@@ -13,23 +14,21 @@ async function main() {
     forceWebGL: params.get('webgl') === '1',
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setSize(window.innerWidth, window.innerHeight);
   document.body.appendChild(renderer.domElement);
   await renderer.init();
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9ec5e6);
 
   const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 1, 3000);
   camera.position.set(-570, 760, 260);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new THREE.HemisphereLight(0xdfeeff, 0x6b6558, 1.2));
-  const sun = new THREE.DirectionalLight(0xfff2d6, 2);
-  sun.position.set(10, 20, 8);
-  scene.add(sun);
-
-  const { seed, fixed } = applyParams(params, camera, sun, scene);
+  const { seed, fixed, hour, weather } = applyParams(params, camera);
+  const environment = createEnvironment(scene);
+  environment.update(hour ?? 10, weatherParams(weather));
   // Kuşbakışında yol ile zemin arasındaki 6 cm'yi derinlik tamponunda ayır.
   const fitNear = () => {
     camera.near = Math.max(0.1, camera.position.y / 100);
@@ -58,8 +57,11 @@ async function main() {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  await loadTiles(scene);
+  await loadTiles(scene, environment.seaColor);
   const apartments = addApartments(scene, camera, seed);
+  for (const object of scene.children) {
+    if (object instanceof THREE.InstancedMesh) object.receiveShadow = true;
+  }
   if (debug) console.info(`S3: ${apartments} apartman`);
   renderer.setAnimationLoop((now: number) => {
     controls?.update();

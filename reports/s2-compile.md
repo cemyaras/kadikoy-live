@@ -3,27 +3,28 @@
 `npm run compile -- --area golden` · © OpenStreetMap katkıcıları (ODbL), 2026-12-13T00:00:00Z.
 GeoParquet: EPSG:32635; sahne orijini (doğu, kuzey): 670396.228, 4539762.050 m.
 Manifest sınırları [minX, minZ, maxX, maxZ], X doğu, Z güney. Tek LOD, GLB + EXT_meshopt_compression.
+Bina AO (COLOR_0, doğrusal RGB): 133–255 / 255.
 
-**16 karo** (250 × 250 m), toplam **245992 bayt**. GIS ve derleme: **14.16 sn**.
+**16 karo** (250 × 250 m), toplam **292412 bayt**. GIS ve derleme: **1.19 sn**.
 
 | Karo | GLB (bayt) |
 |---|---:|
-| -2_-2 | 5100 |
-| -2_-1 | 13968 |
-| -2_0 | 5808 |
+| -2_-2 | 5868 |
+| -2_-1 | 15492 |
+| -2_0 | 6260 |
 | -2_1 | 1280 |
-| -1_-2 | 10456 |
-| -1_-1 | 41076 |
-| -1_0 | 20856 |
-| -1_1 | 7052 |
-| 0_-2 | 11736 |
-| 0_-1 | 37260 |
-| 0_0 | 36564 |
-| 0_1 | 11196 |
-| 1_-2 | 4748 |
-| 1_-1 | 18180 |
-| 1_0 | 12324 |
-| 1_1 | 8388 |
+| -1_-2 | 12436 |
+| -1_-1 | 49472 |
+| -1_0 | 23352 |
+| -1_1 | 7768 |
+| 0_-2 | 14076 |
+| 0_-1 | 45828 |
+| 0_0 | 44944 |
+| 0_1 | 13596 |
+| 1_-2 | 5488 |
+| 1_-1 | 21504 |
+| 1_0 | 14856 |
+| 1_1 | 10192 |
 
 ## Bina yükseklikleri (karo kesiminden önce)
 

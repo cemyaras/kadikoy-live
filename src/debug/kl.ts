@@ -33,8 +33,6 @@ const WINDOW = 120;
 export function applyParams(
   params: URLSearchParams,
   camera: THREE.PerspectiveCamera,
-  sun: THREE.DirectionalLight,
-  scene: THREE.Scene,
 ): SceneParams {
   const cam = params.get('cam');
   if (cam) {
@@ -49,16 +47,7 @@ export function applyParams(
 
   const tParam = params.get('t');
   const hour = tParam !== null && Number.isFinite(Number(tParam)) ? Number(tParam) : null;
-  if (hour !== null) {
-    const a = ((hour - 6) / 12) * Math.PI;
-    sun.position.set(Math.cos(a) * 20, Math.max(Math.sin(a), 0.05) * 20, 8);
-    sun.intensity = Math.sin(a) > 0 ? 2 : 0.2;
-  }
-
   const weather = params.get('weather') ?? 'clear';
-  if (weather === 'fog') scene.fog = new THREE.Fog(0xb8c4cc, 20, 120);
-  if (weather === 'overcast') sun.intensity *= 0.4;
-
   const seed = Number(params.get('seed') ?? 0) || 0;
   return { seed, hour, weather, fixed: cam !== null };
 }

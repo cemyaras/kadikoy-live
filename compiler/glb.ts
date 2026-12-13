@@ -12,7 +12,7 @@ export function glb(meshes: Map<Layer, Mesh>): Buffer {
   let compressed = 0;
   let decoded = 0;
 
-  function view(data: Float32Array | Uint32Array, stride: number, mode: 'ATTRIBUTES' | 'TRIANGLES') {
+  function view(data: Float32Array | Uint32Array | Uint8Array, stride: number, mode: 'ATTRIBUTES' | 'TRIANGLES') {
     const count = data.byteLength / stride;
     const encoded = MeshoptEncoder.encodeGltfBuffer(new Uint8Array(data.buffer), count, stride, mode);
     const index = bufferViews.length;
@@ -50,13 +50,21 @@ export function glb(meshes: Map<Layer, Mesh>): Buffer {
       bufferView: view(indices, 4, 'TRIANGLES'), componentType: 5125,
       count: indices.length, type: 'SCALAR',
     });
+    const attributes: { POSITION: number; COLOR_0?: number } = { POSITION: position };
+    if (mesh.colors) {
+      attributes.COLOR_0 = accessors.length;
+      accessors.push({
+        bufferView: view(mesh.colors, 4, 'ATTRIBUTES'), componentType: 5121, normalized: true,
+        count: positions.length / 3, type: 'VEC4',
+      });
+    }
     materials.push({
       name: layer,
       pbrMetallicRoughness: {
         baseColorFactor: [...new Color(colors[layer]).toArray(), 1], metallicFactor: 0, roughnessFactor: 1,
       },
     });
-    return { attributes: { POSITION: position }, indices: position + 1, material };
+    return { attributes, indices: position + 1, material };
   });
 
   const json = Buffer.from(JSON.stringify({

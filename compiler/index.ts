@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
+import { WallAO } from './ao.js';
 import { glb } from './glb.js';
 import { Mesh, type Layer, type Rings } from './mesh.js';
 
@@ -24,12 +25,13 @@ const { crs, origin, snapshot, heights, polygons }: Geometry = JSON.parse(execFi
 ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024 }));
 
 const grid = new Map<string, { bounds: number[]; meshes: Map<Layer, Mesh> }>();
+const ao = new WallAO(size);
 for (const [i, j, layer, height, rings] of polygons) {
   const id = `${i}_${j}`;
   const bounds = [i * size, -(j + 1) * size, (i + 1) * size, -j * size];
   const tile = grid.get(id) ?? { bounds, meshes: new Map<Layer, Mesh>() };
   const mesh = tile.meshes.get(layer) ?? new Mesh();
-  mesh.add(rings, height, layer === 'buildings');
+  mesh.add(rings, height, layer === 'buildings' ? ao : undefined);
   tile.meshes.set(layer, mesh);
   grid.set(id, tile);
 }
@@ -39,6 +41,8 @@ await MeshoptEncoder.ready;
 mkdirSync(root, { recursive: true });
 const tiles = Array.from(grid, ([id, { bounds, meshes }]) => {
   const uri = `${id}.glb`;
+  const buildings = meshes.get('buildings');
+  if (buildings) buildings.colors = ao.bake(buildings.positions);
   const bytes = glb(meshes);
   writeFileSync(`${root}/${uri}`, bytes);
   return { id, bounds, lod: 0, uri, bytes: bytes.length };
@@ -53,6 +57,7 @@ const report = [
   `\`npm run compile -- --area golden\` · © OpenStreetMap katkıcıları (ODbL), ${snapshot}.`,
   `GeoParquet: ${crs}; sahne orijini (doğu, kuzey): ${origin.map(v => v.toFixed(3)).join(', ')} m.`,
   'Manifest sınırları [minX, minZ, maxX, maxZ], X doğu, Z güney. Tek LOD, GLB + EXT_meshopt_compression.',
+  `Bina AO (COLOR_0, doğrusal RGB): ${ao.min}–${ao.max} / 255.`,
   '',
   `**${tiles.length} karo** (${size} × ${size} m), toplam **${total} bayt**. GIS ve derleme: **${elapsed} sn**.`,
   '', '| Karo | GLB (bayt) |', '|---|---:|',

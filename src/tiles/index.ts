@@ -1,13 +1,13 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import type { Scene } from 'three/webgpu';
+import { Mesh, MeshBasicMaterial, type Color, type Scene } from 'three/webgpu';
 
 interface Manifest {
   version: number;
   tiles: { uri: string; lod: number }[];
 }
 
-export async function loadTiles(scene: Scene) {
+export async function loadTiles(scene: Scene, seaColor: Color) {
   const path = import.meta.env.DEV ? 'dist/tiles/' : 'tiles/';
   const base = new URL(import.meta.env.BASE_URL + path, document.baseURI);
   const response = await fetch(new URL('manifest.json', base));
@@ -22,5 +22,15 @@ export async function loadTiles(scene: Scene) {
   }
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const tiles = await Promise.all(manifest.tiles.map(tile => loader.loadAsync(new URL(tile.uri, base).href)));
-  for (const tile of tiles) scene.add(tile.scene);
+  const sea = new MeshBasicMaterial({ name: 'sea' });
+  sea.color = seaColor;
+  for (const tile of tiles) {
+    tile.scene.traverse(object => {
+      if (!(object instanceof Mesh) || Array.isArray(object.material)) return;
+      object.castShadow = object.material.name === 'buildings';
+      if (object.material.name === 'sea') object.material = sea;
+      else object.receiveShadow = true;
+    });
+    scene.add(tile.scene);
+  }
 }
