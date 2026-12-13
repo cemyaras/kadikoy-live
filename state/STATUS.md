@@ -7,6 +7,6 @@
 | T-0003 | Altın sahne veri denetimi | done |
 | T-0004 | Sabit kamera ekran görüntüsü ve metrik aracı | done |
 | T-0005 | S1 motor spike'ı | done |
-| T-0006 | S2 altın sahne veri derlemesi (gri kutu) | pending |
+| T-0006 | S2 altın sahne veri derlemesi (gri kutu) | done |
 | T-0007 | S3 Kadıköy apartmanı kit denemesi | pending |
 | T-0008 | GitHub Pages yayını | pending |

@@ -1,7 +1,7 @@
 id: T-0006
 title: S2 altın sahne veri derlemesi (gri kutu)
 type: architecture
-depends_on: [T-0003, T-0002]
+depends_on: [ T-0003, T-0002 ]
 touches:
   - src/main.ts
   - pipeline/**
@@ -26,5 +26,5 @@ acceptance:
   - npm run compile -- --area golden
   - npm run shots -- --cams golden
 budget: { max_credits: 250, max_attempts: 3 }
-status: pending
-notes: ""
+status: done
+notes: "1. denemede kontroller geçti, main ile birleştirildi."
