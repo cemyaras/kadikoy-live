@@ -10,3 +10,4 @@
 | T-0006 | S2 altın sahne veri derlemesi (gri kutu) | done |
 | T-0007 | S3 Kadıköy apartmanı kit denemesi | done |
 | T-0008 | GitHub Pages yayını | done |
+| T-0009 | A2 altın sahne planlaması | done |

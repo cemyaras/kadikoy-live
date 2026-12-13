@@ -1,7 +1,7 @@
 id: T-0009
 title: A2 altın sahne planlaması
 type: architecture
-depends_on: [T-0008]
+depends_on: [ T-0008 ]
 touches:
   - tasks/T-001*.yaml
   - docs/roadmap.md
@@ -39,5 +39,5 @@ acceptance:
   - npm run task -- next --dry-run
   - test -f tasks/T-0010.yaml
 budget: { max_credits: 120, max_attempts: 2 }
-status: pending
-notes: ""
+status: done
+notes: "1. denemede kontroller geçti, main ile birleştirildi."
