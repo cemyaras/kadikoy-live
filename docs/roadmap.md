@@ -10,5 +10,5 @@
 | A5 Genişleme | Moda, Haydarpaşa, Fenerbahçe | Karo streaming ile genişleme |
 
 ## A0 görevleri
-Bkz. [tasks/](../tasks/). Sıra: T-0001 → (T-0002 ∥ T-0003) → T-0004 → (T-0005 ∥ T-0006) → T-0007.
+Bkz. [tasks/](../tasks/). Sıra: T-0001 → (T-0002 ∥ T-0003) → T-0004 → (T-0005 ∥ T-0006) → T-0007. T-0008 (GitHub Pages) T-0002 sonrası herhangi bir zamanda.
 T-0001 runner olmadığı için elle çalıştırılır (bkz. tasks/README.md).

@@ -1,0 +1,35 @@
+id: T-0008
+title: GitHub Pages yayını
+type: standard
+depends_on: [T-0002]
+touches:
+  - .github/workflows/**
+  - vite.config.ts
+  - package.json
+  - scripts/release/**
+  - docs/architecture.md
+  - AGENTS.md
+  - DATA_VERSION
+context:
+  - AGENTS.md
+  - docs/architecture.md
+goal: |
+  GitHub Actions ile GitHub Pages'e yayın (actions/configure-pages, upload-pages-artifact, deploy-pages).
+  - Tetikleyici: main'e push ve elle (workflow_dispatch). Adımlar: npm ci → typecheck → build → yayın.
+  - Vite `base` ayarı ortam değişkeninden (`BASE_PATH`, varsayılan `/`); workflow `/<repo-adı>/` verir.
+    Uygulama içindeki tüm veri/asset yolları `import.meta.env.BASE_URL` üzerinden çözülür.
+  - Derlenmiş veri (karolar, manifest) repoya girmez. Akış:
+    1. Veri yerelde derlenir (`npm run compile`).
+    2. `npm run release:data -- <sürüm>` çıktıyı arşivler ve `gh release create data-<sürüm>` ile GitHub Release asset'i olarak yükler.
+       Bu script yalnızca kullanıcı tarafından elle çalıştırılır (ağ ve yayın işlemi; agent çalıştırmaz).
+    3. Pages workflow'u repo kökündeki `DATA_VERSION` dosyasında yazan sürümün asset'ini indirip `dist/data/` altına açar.
+       Henüz veri sürümü yoksa bu adım atlanır ve yalnızca uygulama yayınlanır.
+  - docs/architecture.md "Hosting" bölümünü bu akışa göre güncelle.
+  Not: Bu görevde push veya release oluşturma yapma; yalnızca dosyaları hazırla.
+acceptance:
+  - npm run typecheck
+  - BASE_PATH=/kadikoy-live/ npm run build
+  - test -f .github/workflows/pages.yml
+budget: { max_credits: 30, max_attempts: 3 }
+status: pending
+notes: ""
