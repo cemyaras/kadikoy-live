@@ -14,6 +14,7 @@ interface Cam {
   position: [number, number, number];
   target: [number, number, number];
   fov: number;
+  mobileFov?: number;
   time: number;
   weather: string;
   seed: number;
@@ -39,6 +40,7 @@ function parseArgs(argv: string[]) {
     else throw new Error(`Bilinmeyen argüman: ${a}`);
   }
   if (!o.cams) throw new Error('Kullanım: npm run shots -- --cams <set> [--compare] [--update-baseline] [--threshold n]');
+  if (o.compare && o.updateBaseline) throw new Error('--compare ve --update-baseline birlikte kullanılamaz');
   return o;
 }
 
@@ -64,14 +66,14 @@ async function startServer(): Promise<ChildProcess | null> {
   throw new Error('Vite sunucusu başlamadı');
 }
 
-function camUrl(c: Cam): string {
-  const cam = [...c.position, ...c.target, c.fov].join(',');
+function camUrl(c: Cam, isMobile: boolean): string {
+  const fov = isMobile ? c.mobileFov ?? c.fov : c.fov;
+  const cam = [...c.position, ...c.target, fov].join(',');
   const q = new URLSearchParams({
     cam,
     t: String(c.time),
     weather: c.weather,
     seed: String(c.seed),
-    debug: '1',
     webgl: '1',
   });
   return `${BASE}/?${q}`;
@@ -116,7 +118,7 @@ async function main() {
         const page = await ctx.newPage();
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(e.message));
-        await page.goto(camUrl(c));
+        await page.goto(camUrl(c, p.isMobile));
         await page.waitForFunction(() => window.__kl?.ready === true, null, { timeout: 30_000 });
         const m = await page.evaluate(() => window.__kl!.metrics());
         const file = `${c.name}-${p.id}.png`;
@@ -126,10 +128,11 @@ async function main() {
         metrics.push({ set: args.cams, cam: c.name, profile: p.id, ...m, errors });
 
         if (errors.length) failed = true;
-        if (args.updateBaseline) copyFileSync(shot, join(baseDir, file));
         if (cmpPage) {
           const base = join(baseDir, file);
           if (!existsSync(base)) {
+            failed = true;
+            console.error(`Referans bulunamadı: ${base}`);
             comparisons.push({ cam: c.name, profile: p.id, status: 'no-baseline' });
           } else {
             const r = await ssim(cmpPage, base, shot);
@@ -157,6 +160,14 @@ async function main() {
     console.log(`SSIM raporu: reports/shots/${date}/compare.json`);
   }
   if (failed) process.exit(1);
+  if (args.updateBaseline) {
+    for (const p of profiles) {
+      for (const c of cams) {
+        const file = `${c.name}-${p.id}.png`;
+        copyFileSync(join(outDir, file), join(baseDir, file));
+      }
+    }
+  }
 }
 
 main().catch((e) => {

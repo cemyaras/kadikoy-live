@@ -10,7 +10,7 @@
     "release:data": "bash scripts/release/data.sh",
     "typecheck": "tsc -p tsconfig.runner.json && tsc -p tsconfig.json && tsc -p tsconfig.tests.json && tsc -p compiler/tsconfig.json",
     "test:smoke": "playwright test",
-    "shots": "tsx compiler/shots.ts"
+    "shots": "tsx scripts/shots/index.ts"
   },
   "dependencies": {
     "three": "^0.187.0"
