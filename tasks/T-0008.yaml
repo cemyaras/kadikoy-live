@@ -1,7 +1,7 @@
 id: T-0008
 title: GitHub Pages yayını
 type: standard
-depends_on: [T-0002]
+depends_on: [ T-0002 ]
 touches:
   - .github/workflows/**
   - vite.config.ts
@@ -31,5 +31,5 @@ acceptance:
   - BASE_PATH=/kadikoy-live/ npm run build
   - test -f .github/workflows/pages.yml
 budget: { max_credits: 100, max_attempts: 3 }
-status: pending
-notes: ""
+status: done
+notes: "1. denemede kontroller geçti, main ile birleştirildi."
