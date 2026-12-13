@@ -39,9 +39,9 @@ jobs:
             echo "DATA_VERSION yok; veri adımı atlandı."
             exit 0
           fi
-          mkdir -p dist/data
+          mkdir -p dist/tiles
           gh release download "data-$version" --repo "$GITHUB_REPOSITORY" --pattern "data-$version.tar.gz" --dir "$RUNNER_TEMP"
-          tar -xzf "$RUNNER_TEMP/data-$version.tar.gz" -C dist/data
+          tar -xzf "$RUNNER_TEMP/data-$version.tar.gz" -C dist/tiles
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

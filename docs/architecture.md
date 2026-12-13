@@ -41,7 +41,7 @@ Ham kaynaklar ──► Python GIS hattı ──► data/canonical/*.parquet ─
 - Derlenmiş veri (karolar, manifest) repoya girmez:
   1. Veri yerelde derlenir: `npm run compile`.
   2. `npm run release:data -- <sürüm>` `dist/tiles/` çıktısını `data-<sürüm>.tar.gz` olarak arşivler ve `gh release create data-<sürüm>` ile GitHub Release asset'i yükler (yalnızca elle çalıştırılır).
-  3. Pages workflow'u kökteki `DATA_VERSION` dosyasındaki sürümün asset'ini indirip `dist/data/` altına açar. `DATA_VERSION` yoksa veya boşsa bu adım atlanır, yalnızca uygulama yayınlanır.
+  3. Pages workflow'u kökteki `DATA_VERSION` dosyasındaki sürümün asset'ini indirip `dist/tiles/` altına açar. `DATA_VERSION` yoksa veya boşsa bu adım atlanır, yalnızca uygulama yayınlanır.
 
 ## Taslak bütçeler (S1 sonrası kesinleşecek)
 | | Masaüstü (M3) | iPhone 14 |

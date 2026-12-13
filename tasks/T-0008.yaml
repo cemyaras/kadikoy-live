@@ -22,7 +22,7 @@ goal: |
     1. Veri yerelde derlenir (`npm run compile`).
     2. `npm run release:data -- <sürüm>` çıktıyı arşivler ve `gh release create data-<sürüm>` ile GitHub Release asset'i olarak yükler.
        Bu script yalnızca kullanıcı tarafından elle çalıştırılır (ağ ve yayın işlemi; agent çalıştırmaz).
-    3. Pages workflow'u repo kökündeki `DATA_VERSION` dosyasında yazan sürümün asset'ini indirip `dist/data/` altına açar.
+    3. Pages workflow'u repo kökündeki `DATA_VERSION` dosyasında yazan sürümün asset'ini indirip `dist/tiles/` altına açar.
        Henüz veri sürümü yoksa bu adım atlanır ve yalnızca uygulama yayınlanır.
   - docs/architecture.md "Hosting" bölümünü bu akışa göre güncelle.
   Not: Bu görevde push veya release oluşturma yapma; yalnızca dosyaları hazırla.
