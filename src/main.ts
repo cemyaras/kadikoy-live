@@ -2,14 +2,16 @@ import * as THREE from 'three/webgpu';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { createDebugPanel } from './debug';
 import { applyParams, createKl } from './debug/kl';
-import { createEnvironment, weatherParams } from './render/environment';
+import { createEnvironment } from './render/environment';
 import { addApartments } from './render/facade';
 import { addBazaar } from './render/landmarks/bazaar';
 import { addBull } from './render/landmarks/bull';
 import { addPiers } from './render/landmarks/piers';
 import { addSea } from './render/sea';
 import { addStreet } from './render/street';
+import { createSimulation } from './sim/environment';
 import { loadTiles } from './tiles';
+import { addEnvironmentControls } from './ui/environment';
 
 const params = new URLSearchParams(location.search);
 
@@ -31,10 +33,10 @@ async function main() {
   camera.position.set(-570, 760, 260);
   camera.lookAt(0, 0, 0);
 
-  const { seed, fixed, hour, weather } = applyParams(params, camera);
-  const environment = createEnvironment(scene);
-  const startHour = hour ?? 10;
-  environment.update(startHour, weatherParams(weather));
+  const { seed } = applyParams(params, camera);
+  const { state, tick, fixed } = createSimulation(params);
+  const environment = createEnvironment(scene, seed);
+  environment.update(state);
   // Kuşbakışında yol ile zemin arasındaki 6 cm'yi derinlik tamponunda ayır.
   const fitNear = () => {
     camera.near = Math.max(0.1, camera.position.y / 100);
@@ -51,7 +53,8 @@ async function main() {
     controls.maxPolarAngle = Math.PI * 0.47;
     controls.addEventListener('change', fitNear);
   }
-  const debug = params.get('debug') === '1' ? createDebugPanel() : null;
+  const debugging = params.get('debug') === '1';
+  const debug = !fixed && debugging ? createDebugPanel() : null;
   const isWebGPU = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true;
   const backend = isWebGPU ? 'WebGPU' : 'WebGL2';
   debug?.setBackend(backend);
@@ -72,13 +75,15 @@ async function main() {
   controls?.addEventListener('change', apartments.update);
   const updateStreet = addStreet(scene, camera, seed, environment.night);
   controls?.addEventListener('change', updateStreet);
-  if (debug) window.__facade = apartments.counts;
-  let start: number | undefined;
-  if (fixed) updateSea(startHour * 3600);
+  if (debugging) window.__facade = apartments.counts;
+  const sync = fixed ? null : addEnvironmentControls(state);
+  if (fixed) updateSea(state.seconds);
   renderer.setAnimationLoop((now: number) => {
     if (!fixed) {
-      start ??= now;
-      updateSea(startHour * 3600 + (now - start) / 1000);
+      tick(now);
+      environment.update(state);
+      updateSea(state.seconds);
+      sync?.();
     }
     controls?.update();
     renderer.render(scene, camera);
