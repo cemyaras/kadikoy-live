@@ -1,7 +1,7 @@
 id: T-0005
 title: S1 motor spike'ı
 type: graphics
-depends_on: [T-0004]
+depends_on: [ T-0004 ]
 touches:
   - spikes/s1/**
   - reports/s1-engine.md
@@ -22,5 +22,5 @@ acceptance:
   - npm run typecheck
   - npm run build
 budget: { max_credits: 40, max_attempts: 3 }
-status: pending
-notes: ""
+status: blocked
+notes: "Error: Kredi bütçesi aşıldı."
