@@ -7,6 +7,7 @@ import { addApartments } from './render/facade';
 import { addBazaar } from './render/landmarks/bazaar';
 import { addBull } from './render/landmarks/bull';
 import { addPiers } from './render/landmarks/piers';
+import { addSea } from './render/sea';
 import { loadTiles } from './tiles';
 
 const params = new URLSearchParams(location.search);
@@ -31,7 +32,8 @@ async function main() {
 
   const { seed, fixed, hour, weather } = applyParams(params, camera);
   const environment = createEnvironment(scene);
-  environment.update(hour ?? 10, weatherParams(weather));
+  const startHour = hour ?? 10;
+  environment.update(startHour, weatherParams(weather));
   // Kuşbakışında yol ile zemin arasındaki 6 cm'yi derinlik tamponunda ayır.
   const fitNear = () => {
     camera.near = Math.max(0.1, camera.position.y / 100);
@@ -62,12 +64,19 @@ async function main() {
 
   await loadTiles(scene, environment.seaColor);
   addPiers(scene, environment.night);
+  const updateSea = addSea(scene, environment);
   addBazaar(scene, environment.night);
   addBull(scene);
   const apartments = addApartments(scene, camera, seed, environment.night);
   controls?.addEventListener('change', apartments.update);
   if (debug) window.__facade = apartments.counts;
+  let start: number | undefined;
+  if (fixed) updateSea(startHour * 3600);
   renderer.setAnimationLoop((now: number) => {
+    if (!fixed) {
+      start ??= now;
+      updateSea(startHour * 3600 + (now - start) / 1000);
+    }
     controls?.update();
     renderer.render(scene, camera);
     debug?.tick(now);
