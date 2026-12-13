@@ -32,4 +32,8 @@ Görev dosyası (`tasks/T-XXXX.yaml`) çalışma tanımındır. `context` listes
 - Son mesajın kısa olsun: ne değişti, hangi kontroller geçti, açık kalan ne. Uzun açıklama yazma.
 
 ## Komutlar
-Proje iskeleti T-0002 ile kurulacak; komutlar o görevden sonra buraya eklenecek.
+- `npm run dev` — Vite geliştirme sunucusu (`?debug=1` panel, `?webgl=1` WebGL2 zorla)
+- `npm run build` — üretim derlemesi (`dist/`)
+- `npm run typecheck` — runner, uygulama ve test tip denetimi
+- `npm run test:smoke` — Playwright smoke testi
+- `npm run task` — harness runner
