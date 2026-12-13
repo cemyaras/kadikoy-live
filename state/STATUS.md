@@ -12,7 +12,7 @@
 | T-0008 | GitHub Pages yayını | done |
 | T-0009 | A2 altın sahne planlaması | done |
 | T-0010 | A2 altın sahne aydınlatması ve atmosferi | done |
-| T-0011 | A2 hareketli kamerada cephe LOD geçişleri | pending |
+| T-0011 | A2 hareketli kamerada cephe LOD geçişleri | done |
 | T-0012 | A2 apartman ve tarihi çarşı kitlerinin tam dağıtımı | pending |
 | T-0013 | A2 tarihi ve modern Kadıköy iskeleleri | pending |
 | T-0014 | A2 Çarşı–Altıyol ekseninin üç simgesi | pending |
