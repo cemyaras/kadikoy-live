@@ -1,7 +1,7 @@
 id: T-0018
 title: A2 K9 canlı hava bağlantısı
 type: standard
-depends_on: [T-0017]
+depends_on: [ T-0017 ]
 touches:
   - src/main.ts
   - src/sim/environment/**
@@ -34,5 +34,5 @@ acceptance:
   - npm run test:smoke -- tests/environment.spec.ts
   - npm run shots -- --cams golden
 budget: { max_credits: 100, max_attempts: 3 }
-status: pending
-notes: ""
+status: done
+notes: "1. denemede kontroller geçti, main ile birleştirildi."
