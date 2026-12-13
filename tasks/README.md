@@ -4,7 +4,8 @@ Her görev bir YAML dosyasıdır. Şema ve akış: [docs/harness.md](../docs/har
 
 | Alan | Anlamı |
 |---|---|
-| `type` | `mechanical` · `standard` · `graphics` · `architecture` → model seçimi |
+| `id`, `title`, `goal` | Dosya adıyla eşleşen `T-XXXX`, başlık ve görev tanımı |
+| `type` | `mechanical` · `standard` · `graphics` · `architecture`; boşsa decision ile belirlenir, hata halinde `standard` |
 | `depends_on` | Önce bitmesi gereken görevler |
 | `touches` | Değiştirilebilecek yollar (glob) |
 | `context` | Agent'a verilecek dosyalar |
@@ -13,13 +14,24 @@ Her görev bir YAML dosyasıdır. Şema ve akış: [docs/harness.md](../docs/har
 | `status` | `pending` · `running` · `done` · `blocked` |
 | `notes` | Denemeler arası kısa özet (transkript değil) |
 
-## Runner hazır olana kadar (T-0001)
-Görevleri Copilot CLI ile elle çalıştır. Repo kökünde:
+## Runner v0
+Repo kökünde Node.js 22.5+ ve oturum açılmış Copilot CLI ile:
 
 ```sh
-copilot -p "tasks/T-0001.yaml görevini AGENTS.md kurallarına göre uygula. @AGENTS.md @tasks/T-0001.yaml" \
-  --model gpt-6.3-astra --effort high --max-ai-credits 30 --no-ask-user --assisted-approval \
-  --deny-tool 'shell(git push)' --share logs/T-0001.md
+npm ci
+npm run typecheck
+npm run task -- T-0002 --dry-run
+npm run task -- next
+npm run task -- T-0006
 ```
 
-Model adlarının tam yazımını `/model` ile kontrol et. Bitince `status` alanını elle güncelle.
+`next` kimlik sırasıyla bağımlılıkları `done` olan ilk `pending` görevi seçer.
+`--dry-run` Copilot çağırmaz, dosya yazmaz; açık kimlikle henüz hazır olmayan görevleri de gösterir.
+Gerçek koşu temiz bir yerel `main` ister. `acceptance` komutları worktree içinde kabukta çalışır;
+yalnızca güvendiğin görevleri çalıştır. CLI yeni oturum için en az 30 kredi ister. Daha düşük
+bütçeler otomatik yükseltilmez; insan onayı gerekir.
+
+Runner başarılı değişiklikleri yerel `main` ile birleştirir ve worktree'yi kaldırır.
+Görev ve `state/` kayıtlarını ayrı commit eder, push yapmaz. `blocked` olursa oluşturulmuş
+`.worktrees/<id>` inceleme için korunur. Yeniden denemeden önce değişiklikleri değerlendir,
+worktree'yi kaldır ve görevi `pending` yap. Elle yürütülen T-0001'in durumunu da elle güncelle.

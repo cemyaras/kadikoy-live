@@ -1,0 +1,15 @@
+{
+  "name": "kadikoy-live",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "task": "tsx scripts/runner/index.ts",
+    "typecheck": "tsc -p tsconfig.runner.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "yaml": "^2.9.1"
+  }
+}
