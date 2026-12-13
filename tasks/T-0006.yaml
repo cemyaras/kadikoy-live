@@ -25,6 +25,6 @@ acceptance:
   - npm run build
   - npm run compile -- --area golden
   - npm run shots -- --cams golden
-budget: { max_credits: 50, max_attempts: 3 }
+budget: { max_credits: 250, max_attempts: 3 }
 status: pending
 notes: ""

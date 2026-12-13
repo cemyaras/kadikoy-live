@@ -51,3 +51,7 @@ Bu dosyadaki kararları değiştirmek insan onayı gerektirir (bkz. [harness.md]
 ## Test cihazları
 - iPhone 14 (iOS sürümü bilinmiyor)
 - MacBook Pro M3, 16 GB (Chrome, Safari, Firefox)
+
+## Bütçe politikası (2026-12-13, kullanıcı onayı)
+- 🟢 K12 Görev bütçeleri kaliteyi kısıtlamayacak düzeyde tutulur (1 kredi = $0,01). Varsayılan görev toplamı: mekanik 40, standart 100, grafik 200, mimari 250. Grafik işler Astra 6.3 + high effort.
+  - Gerekçe: ilk 6 denemenin 4'ü 30–50 kredilik bütçeye takıldı; deneme başına gerçek maliyet 30–45 kredi.

@@ -1,7 +1,7 @@
 export const routes = {
   mechanical: { model: "gpt-6-luna", effort: "low" },
   standard: { model: "claude-sonnet-5.5", effort: "medium" },
-  graphics: { model: "gpt-6.3-astra", effort: "medium" },
+  graphics: { model: "gpt-6.3-astra", effort: "high" },
   architecture: { model: "gpt-6.3-astra", effort: "high" },
 } as const;
 

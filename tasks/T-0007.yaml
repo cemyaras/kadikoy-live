@@ -22,6 +22,6 @@ acceptance:
   - npm run typecheck
   - npm run build
   - npm run shots -- --cams golden
-budget: { max_credits: 50, max_attempts: 3 }
+budget: { max_credits: 200, max_attempts: 3 }
 status: pending
 notes: ""

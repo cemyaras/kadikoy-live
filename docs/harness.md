@@ -70,7 +70,7 @@ notes: ""                 # denemeler arası kısa özet (transkript değil)
 |---|---|---|
 | mechanical | GPT-6 Luna veya Claude Haiku 5.5 | low |
 | standard | Claude Sonnet 5.5 veya GPT-6.2 Sol | medium |
-| graphics | GPT-6.3 Astra | medium/high |
+| graphics | GPT-6.3 Astra | high |
 | architecture | GPT-6.3 Astra (veya Opus 5.5) | high |
 | planlama (kilometre taşı başına bir kez) | GPT-6.3 Astra | high |
 Çalışan tablo: `scripts/runner/config.ts`. v0 ilk iki satırda Luna ve Sonnet'i, grafik ve mimaride sırasıyla medium ve high Astra'yı kullanır. `type` boşsa decision modeli sınıflandırır; başarısızsa `standard` yazılır.

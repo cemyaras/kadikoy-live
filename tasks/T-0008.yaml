@@ -30,6 +30,6 @@ acceptance:
   - npm run typecheck
   - BASE_PATH=/kadikoy-live/ npm run build
   - test -f .github/workflows/pages.yml
-budget: { max_credits: 30, max_attempts: 3 }
+budget: { max_credits: 100, max_attempts: 3 }
 status: pending
 notes: ""
