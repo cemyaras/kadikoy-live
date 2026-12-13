@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { createDebugPanel } from './debug';
 import { applyParams, createKl } from './debug/kl';
+import { addApartments } from './render/facade';
 import { loadTiles } from './tiles';
 
 const params = new URLSearchParams(location.search);
@@ -27,7 +28,7 @@ async function main() {
   sun.position.set(10, 20, 8);
   scene.add(sun);
 
-  applyParams(params, camera, sun, scene);
+  const { seed } = applyParams(params, camera, sun, scene);
   // Kuşbakışında yol ile zemin arasındaki 6 cm'yi derinlik tamponunda ayır.
   camera.near = Math.max(0.1, camera.position.y / 100);
   camera.updateProjectionMatrix();
@@ -44,6 +45,8 @@ async function main() {
   });
 
   await loadTiles(scene);
+  const apartments = addApartments(scene, camera, seed);
+  if (debug) console.info(`S3: ${apartments} apartman`);
   renderer.setAnimationLoop((now: number) => {
     renderer.render(scene, camera);
     debug?.tick(now);
