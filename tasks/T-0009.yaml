@@ -1,0 +1,43 @@
+id: T-0009
+title: A2 altın sahne planlaması
+type: architecture
+depends_on: [T-0008]
+touches:
+  - tasks/T-001*.yaml
+  - docs/roadmap.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/architecture.md
+  - docs/decisions.md
+  - docs/harness.md
+  - tasks/README.md
+  - tasks/T-0007.yaml
+  - reports/s2-compile.md
+  - reports/s3-kit.md
+goal: |
+  A2 (altın sahne) aşamasını runner'ın çalıştırabileceği görev dosyalarına böl: tasks/T-0010.yaml ve sonrası.
+  Kapsam (art bible §5–§8):
+    1. Işık, gölge, AO bake, gökyüzü/atmosfer, sis, harita kenarının ufka/denize karışması.
+    2. Apartman kitinin tüm uygun binalara yayılması, kamera mesafesine göre dinamik LOD
+       (şu an kit LOD'u açılışta bir kez seçiliyor), uzak cephe, renk/tipoloji çeşitliliği, tarihi çarşı kiti.
+    3. Deniz shader'ı ve Şehir Hatları vapuru (yanaşma/kalkma, tarifesiz basit döngü).
+    4. Önemli objeler: tarihi ve modern iskele, Osmanağa Camii, Boğa heykeli + çakıl zemin, Aya Efimia.
+    5. Ağaçlar (çınar, ıhlamur) ve sokak eşyası (durak, lamba, simit tezgâhı, babalar, kedi evi).
+    6. Gece/gündüz döngüsü (gerçek saat + manuel), pencere ve sokak ışıkları, hava modları (K9) ve UI (tr/en).
+    7. Altın sahne referans kamera seti (art bible §7) scripts/shots/cameras.json'a ve baseline görüntüler.
+  Kurallar:
+    - Her görev tasks/README.md şemasına uymalı; tek oturumda bitebilecek büyüklükte (≈ 1 hedef, ≤ 400 satır değişiklik).
+    - `touches` eksiksiz olsun (src/main.ts, package.json, scripts/shots/cameras.json, reports/... gerekiyorsa ekle);
+      kapsam eksikliği önceki görevlerde takılmaya yol açtı.
+    - `type` ve bütçe K12'ye göre (mekanik 40, standart 100, grafik 200, mimari 250).
+    - Görsel görevlerde acceptance'a `npm run shots -- --cams golden` ekle.
+    - Bağımlılıkları (`depends_on`) gerçek ön koşullara göre kur; birbirinden bağımsız görevleri zincirleme.
+    - Yeni bağımlılık veya veri kaynağı gerektiren adımları ayrı görev yap ve goal'de "insan onayı gerekli" yaz.
+  docs/roadmap.md'ye A2 görev listesini ve sırasını ekle.
+acceptance:
+  - npm run task -- next --dry-run
+  - test -f tasks/T-0010.yaml
+budget: { max_credits: 120, max_attempts: 2 }
+status: pending
+notes: ""
