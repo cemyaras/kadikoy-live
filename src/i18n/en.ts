@@ -4,6 +4,10 @@ type Dict = { [K in keyof typeof tr]: { [P in keyof (typeof tr)[K]]: string } };
 
 export const en: Dict = {
   app: { title: 'Kadıköy Live' },
+  shell: {
+    title: '3D EXPLORER', loading: 'Preparing city model…', area: 'AREA OVERVIEW',
+    drag: 'Drag to orbit', scroll: 'Scroll to zoom', pinch: 'Pinch to zoom',
+  },
   debug: { backend: 'Backend', fps: 'FPS' },
   environment: { live: 'Istanbul time', time: 'Time', weather: 'Weather' },
   liveWeather: {

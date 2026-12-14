@@ -12,10 +12,13 @@ import { addStreet } from './render/street';
 import { createSimulation } from './sim/environment';
 import { loadTiles } from './tiles';
 import { addEnvironmentControls } from './ui/environment';
+import { addShell } from './ui/shell';
 
 const params = new URLSearchParams(location.search);
+const fixed0 = params.has('cam');
 
 async function main() {
+  const ready = fixed0 ? null : addShell();
   const renderer = new THREE.WebGPURenderer({
     antialias: true,
     forceWebGL: params.get('webgl') === '1',
@@ -78,6 +81,7 @@ async function main() {
   if (debugging) window.__facade = apartments.counts;
   const sync = fixed ? null : addEnvironmentControls(state);
   if (fixed) updateSea(state.seconds);
+  requestAnimationFrame(() => requestAnimationFrame(() => ready?.()));
   renderer.setAnimationLoop((now: number) => {
     if (!fixed) {
       tick(now);
