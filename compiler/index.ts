@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
 import { WallAO } from './ao.js';
 import { glb } from './glb.js';
 import { landmarks } from './landmarks/index.js';
 import { Mesh, type Layer, type Rings } from './mesh.js';
+import type { Terrain } from '../src/terrain/index.js';
 
 const { values } = parseArgs({ options: { area: { type: 'string' } } });
 if (values.area !== 'golden') throw new Error('Kullanım: npm run compile -- --area golden');
@@ -19,10 +20,11 @@ interface Geometry {
   snapshot: string;
   heights: Record<string, number>;
   matches: [string, number, number][];
-  polygons: [number, number, Layer, number, Rings][];
+  polygons: [number, number, Layer, string, number, Rings][];
+  terrain: Terrain;
 }
 
-const { crs, origin, snapshot, heights, matches, polygons }: Geometry = JSON.parse(execFileSync('uv', [
+const { crs, origin, snapshot, heights, matches, polygons, terrain }: Geometry = JSON.parse(execFileSync('uv', [
   'run', '--with-requirements', 'pipeline/requirements.txt', 'python', '-m', 'compiler.geometry', String(size),
   ...Object.values(landmarks).map(({ id }) => id),
 ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024 }));
@@ -34,14 +36,19 @@ for (const site of Object.values(landmarks)) {
   }
 }
 
-const grid = new Map<string, { bounds: number[]; meshes: Map<Layer, Mesh> }>();
+const grid = new Map<string, { bounds: number[]; meshes: Map<Layer, Mesh>; parts: [number, number, number][] }>();
+const features = new Map<string, number>();
 const ao = new WallAO(size);
-for (const [i, j, layer, height, rings] of polygons) {
+for (const [i, j, layer, fid, height, rings] of polygons) {
   const id = `${i}_${j}`;
   const bounds = [i * size, -(j + 1) * size, (i + 1) * size, -j * size];
-  const tile = grid.get(id) ?? { bounds, meshes: new Map<Layer, Mesh>() };
+  const tile = grid.get(id) ?? { bounds, meshes: new Map<Layer, Mesh>(), parts: [] as [number, number, number][] };
   const mesh = tile.meshes.get(layer) ?? new Mesh();
   mesh.add(rings, height, layer === 'buildings' ? ao : undefined);
+  if (layer === 'buildings') {
+    if (!features.has(fid)) features.set(fid, features.size);
+    tile.parts.push([features.get(fid)!, mesh.positions.length / 3, mesh.indices.length]);
+  }
   tile.meshes.set(layer, mesh);
   grid.set(id, tile);
 }
@@ -50,16 +57,17 @@ if (!grid.size) throw new Error('Karo üretilmedi');
 await MeshoptEncoder.ready;
 rmSync(root, { recursive: true, force: true });
 mkdirSync(root, { recursive: true });
-const tiles = Array.from(grid, ([id, { bounds, meshes }]) => {
+copyFileSync(`data/canonical/${values.area}/${terrain.uri}`, `${root}/${terrain.uri}`);
+const tiles = Array.from(grid, ([id, { bounds, meshes, parts }]) => {
   // GitHub Pages model/gltf-binary'yi sıkıştırırken bazı dosyaları boş gönderiyor; .bin sıkıştırılmıyor.
   const uri = `${id}.bin`;
   const buildings = meshes.get('buildings');
   if (buildings) buildings.colors = ao.bake(buildings.positions);
   const bytes = glb(meshes);
   writeFileSync(`${root}/${uri}`, bytes);
-  return { id, bounds, lod: 0, uri, bytes: bytes.length };
+  return { id, bounds, lod: 0, uri, bytes: bytes.length, parts };
 });
-const manifest = { version: 1, area: values.area, crs, origin, snapshot, tileSize: size, tiles };
+const manifest = { version: 2, area: values.area, crs, origin, snapshot, tileSize: size, terrain, tiles };
 writeFileSync(`${root}/manifest.json`, JSON.stringify(manifest, null, 2) + '\n');
 
 const elapsed = ((performance.now() - start) / 1000).toFixed(2);
@@ -70,6 +78,8 @@ const report = [
   `GeoParquet: ${crs}; sahne orijini (doğu, kuzey): ${origin.map(v => v.toFixed(3)).join(', ')} m.`,
   'Manifest sınırları [minX, minZ, maxX, maxZ], X doğu, Z güney. Tek LOD, GLB + EXT_meshopt_compression.',
   `Bina AO (COLOR_0, doğrusal RGB): ${ao.min}–${ao.max} / 255.`,
+  `Ayrı arazi: FABDEM V1-2 (${terrain.license}), ${terrain.width} × ${terrain.height} float32, ` +
+    `${terrain.min.toFixed(2)}–${terrain.max.toFixed(2)} m; ${terrain.width * terrain.height * 4} bayt.`,
   '',
   `**${tiles.length} karo** (${size} × ${size} m), toplam **${total} bayt**. GIS ve derleme: **${elapsed} sn**.`,
   '', '| Karo | GLB (bayt) |', '|---|---:|',

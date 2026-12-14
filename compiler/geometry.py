@@ -1,5 +1,6 @@
 """GeoParquet → metre cinsinden kırpılmış poligonlar; JSON yalnızca süreçler arasında."""
 import argparse
+import hashlib
 import json
 import sys
 from contextlib import redirect_stdout
@@ -7,7 +8,31 @@ from contextlib import redirect_stdout
 import duckdb
 
 from pipeline.golden import CANONICAL, CRS, LAYERS, project, promote
-from pipeline.sources import OSM_SNAPSHOT
+from pipeline import terrain
+from pipeline.fetch import golden_geometry
+from pipeline.sources import OSM_SNAPSHOT, TERRAIN_CELL
+
+
+def terrain_info():
+    binary = CANONICAL / "terrain.bin"
+    metadata = CANONICAL / "terrain.json"
+    if not binary.is_file() or not metadata.is_file():
+        # pipeline.terrain'in raporunu yeniden yazmadan kanonik alanı üret.
+        spec = terrain.grid_spec()
+        field, extra = terrain.build_terrain(terrain.fetch_tile(), golden_geometry(), spec)
+        terrain.write_terrain(field, spec, extra)
+    meta = json.loads(metadata.read_text())
+    if (meta["crs"] != CRS or meta["cell_size_m"] != TERRAIN_CELL
+            or binary.stat().st_size != meta["width"] * meta["height"] * 4
+            or hashlib.sha256(binary.read_bytes()).hexdigest() != meta["sha256"]):
+        raise ValueError("Kanonik arazi alanı geçersiz")
+    return {
+        "uri": binary.name, "width": meta["width"], "height": meta["height"],
+        "cell": TERRAIN_CELL, "x0": meta["origin_x"] - meta["scene_origin_x"],
+        "z0": meta["scene_origin_y"] - meta["origin_y"], "format": "float32-le",
+        "min": meta["min"], "max": meta["max"], "license": meta["license"],
+        "source": meta["source"],
+    }
 
 
 def surfaces(con, landmark_ids):
@@ -46,7 +71,7 @@ def surfaces(con, landmark_ids):
         FROM area""")
 
 
-def export(con, size):
+def export(con, size, field):
     x, y, xmin, ymin, xmax, ymax = con.execute("""SELECT ST_X(origin), ST_Y(origin),
         ST_XMin(boundary), ST_YMin(boundary), ST_XMax(boundary), ST_YMax(boundary)
         FROM area""").fetchone()
@@ -54,24 +79,51 @@ def export(con, size):
         GROUP BY 1 ORDER BY 1""").fetchall())
     matches = con.execute("""SELECT id, round(ST_X(center)-ST_X(origin), 2),
         round(ST_Y(origin)-ST_Y(center), 2) FROM replacements, area ORDER BY id""").fetchall()
-    polygons = con.execute(f"""WITH grid AS (
+    con.execute(f"""CREATE TEMP TABLE pieces AS WITH grid AS (
         SELECT i, j, ST_MakeEnvelope({x} + i * {size}, {y} + j * {size},
             {x} + (i+1) * {size}, {y} + (j+1) * {size}) AS cell
         FROM range({int((xmin-x)//size)}, {int((xmax-x)//size)+1}) AS a(i),
              range({int((ymin-y)//size)}, {int((ymax-y)//size)+1}) AS b(j)
-    ), pieces AS (
+    ), clipped AS (
         SELECT i, j, layer, id, height,
             unnest(ST_Dump(ST_Intersection(geom, cell))) AS part
         FROM surfaces JOIN grid ON ST_Intersects(geom, cell)
     )
-    SELECT i, j, layer, height, ST_AsGeoJSON(ST_Translate(part.geom, -{x}, -{y}))
-    FROM pieces WHERE ST_Area(part.geom) > 0.0001
-    ORDER BY i, j, layer, id, part.path""").fetchall()
+    SELECT i, j, layer, id, height, part.path AS path, ST_Translate(part.geom, -{x}, -{y}) AS geom
+    FROM clipped WHERE ST_Area(part.geom) > 0.0001""")
+    # Her hücreyi merkezden dört üçgene ayır. Kara, deniz ve yol aynı
+    # kenarları paylaşır; çapraz dahil hiçbir kenar 5 m'yi geçmez.
+    c = TERRAIN_CELL
+    if size % c or c > 5 or field["x0"] % c or field["z0"] % c:
+        raise ValueError("Arazi ve karo ızgaraları hizalı değil")
+    con.execute(f"""CREATE TEMP TABLE faces AS
+        WITH cells AS (
+            SELECT x, y, {field['x0']} + x * {c} AS dx, {-field['z0']} + y * {c} AS dy
+            FROM range({field['width'] - 1}) AS a(x), range({field['height'] - 1}) AS b(y)
+        ), corners AS (
+            SELECT [ST_Point(0,0), ST_Point({c},0), ST_Point({c},{c}), ST_Point(0,{c}), ST_Point(0,0)] AS p
+        )
+        SELECT x, y, side, ST_Translate(ST_MakePolygon(ST_MakeLine(
+            [p[side], p[side+1], ST_Point({c/2},{c/2}), p[side]])), dx, dy) AS face
+        FROM cells, corners, range(1, 5) AS s(side)""")
+    polygons = con.execute("""WITH clipped AS (
+        SELECT i, j, layer, id, height, path, x, y, side,
+            unnest(ST_Dump(ST_Intersection(geom, face))) AS part
+        FROM pieces JOIN faces ON ST_Intersects(geom, face)
+        WHERE layer != 'buildings'
+    ), polys AS (
+        SELECT i, j, layer, id, height, path, x, y, side, part.path AS sub, part.geom AS poly
+        FROM clipped WHERE ST_Area(part.geom) > 0
+        UNION ALL
+        SELECT i, j, layer, id, height, path, 0, 0, 0, [], geom FROM pieces WHERE layer = 'buildings'
+    )
+    SELECT i, j, layer, id, height, ST_AsGeoJSON(poly)
+    FROM polys ORDER BY i, j, layer, id, path, x, y, side, sub""").fetchall()
     return {
         "crs": CRS, "origin": [x, y], "snapshot": OSM_SNAPSHOT, "heights": counts,
-        "matches": matches,
-        "polygons": [[i, j, layer, h, json.loads(poly)["coordinates"]]
-                     for i, j, layer, h, poly in polygons],
+        "matches": matches, "terrain": field,
+        "polygons": [[i, j, layer, fid, h, json.loads(poly)["coordinates"]]
+                     for i, j, layer, fid, h, poly in polygons],
     }
 
 
@@ -81,8 +133,10 @@ if __name__ == "__main__":
     parser.add_argument("landmark_ids", nargs="*")
     args = parser.parse_args()
     with duckdb.connect() as db:
+        with redirect_stdout(sys.stderr):
+            field = terrain_info()
         project(db)
         with redirect_stdout(sys.stderr):
             promote(db)
         surfaces(db, args.landmark_ids)
-        json.dump(export(db, args.size), sys.stdout, allow_nan=False)
+        json.dump(export(db, args.size, field), sys.stdout, allow_nan=False, separators=(",", ":"))

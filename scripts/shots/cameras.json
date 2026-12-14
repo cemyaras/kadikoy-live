@@ -3,12 +3,12 @@
   "sets": {
     "smoke": [
       { "name": "overview", "position": [8, 6, 12], "target": [0, 1, 0], "fov": 60, "time": 14, "weather": "clear", "seed": 1 },
-      { "name": "low-dusk", "position": [-6, 2, 7], "target": [0, 1, 0], "fov": 50, "time": 18.5, "weather": "fog", "seed": 1 }
+      { "name": "low-dusk", "position": [-6, 7.62, 7], "target": [0, 6.74, 0], "fov": 50, "time": 18.5, "weather": "fog", "seed": 1 }
     ],
     "golden": [
       { "name": "panorama", "position": [-476, 78, -307], "target": [-104, 9, -44], "fov": 32, "mobileFov": 52, "time": 17, "weather": "clear", "seed": 1 },
-      { "name": "altiyol", "position": [292, 1.8, 70], "target": [293.05, 1.2, 77.8], "fov": 40, "mobileFov": 62, "time": 12, "weather": "clear", "seed": 1 },
-      { "name": "carsi", "position": [-115, 2, 129], "target": [-85, 5, 84], "fov": 65, "time": 12, "weather": "clear", "seed": 1 },
+      { "name": "altiyol", "position": [292, 20.64, 70], "target": [293.05, 20.21, 77.8], "fov": 40, "mobileFov": 62, "time": 12, "weather": "clear", "seed": 1 },
+      { "name": "carsi", "position": [-115, 11.69, 129], "target": [-85, 13.49, 84], "fov": 65, "time": 12, "weather": "clear", "seed": 1 },
       { "name": "rihtim", "position": [-350, 55, -270], "target": [-222, 0, -75], "fov": 42, "mobileFov": 47, "time": 21, "weather": "clear", "seed": 1 },
       { "name": "iskele", "position": [-255, 32, -198], "target": [-178, 0, -115], "fov": 50, "mobileFov": 60, "time": 17, "weather": "rain", "seed": 1 },
       { "name": "golden-overview", "position": [0, 1060, 0], "target": [0, 0, 0], "fov": 36, "mobileFov": 76, "time": 14, "weather": "clear", "seed": 1 }

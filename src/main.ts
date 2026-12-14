@@ -10,6 +10,7 @@ import { addPiers } from './render/landmarks/piers';
 import { addSea } from './render/sea';
 import { addStreet } from './render/street';
 import { createSimulation } from './sim/environment';
+import { heightAt } from './terrain';
 import { loadTiles } from './tiles';
 import { addEnvironmentControls } from './ui/environment';
 import { addShell } from './ui/shell';
@@ -40,12 +41,6 @@ async function main() {
   const { state, tick, fixed } = createSimulation(params);
   const environment = createEnvironment(scene, seed);
   environment.update(state);
-  // Kuşbakışında yol ile zemin arasındaki 6 cm'yi derinlik tamponunda ayır.
-  const fitNear = () => {
-    camera.near = Math.max(0.1, camera.position.y / 100);
-    camera.updateProjectionMatrix();
-  };
-  fitNear();
   // Sabit kameralı çekimlerde (?cam=) kontrol kapalı; görüntü deterministik kalır.
   const controls = fixed ? null : new MapControls(camera, renderer.domElement);
   if (controls) {
@@ -54,7 +49,6 @@ async function main() {
     controls.minDistance = 40;
     controls.maxDistance = 1600;
     controls.maxPolarAngle = Math.PI * 0.47;
-    controls.addEventListener('change', fitNear);
   }
   const debugging = params.get('debug') === '1';
   const debug = !fixed && debugging ? createDebugPanel() : null;
@@ -69,7 +63,24 @@ async function main() {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  await loadTiles(scene, environment.seaColor);
+  const tiles = await loadTiles();
+  scene.add(tiles.group);
+  const fitCamera = () => {
+    const p = camera.position;
+    if (controls) {
+      const target = controls.target;
+      const y = heightAt(target.x, target.z);
+      p.y += y - target.y;
+      target.y = y;
+    }
+    const ground = heightAt(p.x, p.z);
+    p.y = Math.max(p.y, ground + (controls ? 1.5 : 0.15));
+    if (controls) camera.lookAt(controls.target);
+    camera.near = Math.max(0.1, (p.y - ground) / 100);
+    camera.updateProjectionMatrix();
+  };
+  fitCamera();
+  controls?.addEventListener('change', fitCamera);
   addPiers(scene, environment.night);
   const updateSea = addSea(scene, environment);
   addBazaar(scene, environment.night);
@@ -77,6 +88,7 @@ async function main() {
   const apartments = addApartments(scene, camera, seed, environment.night);
   controls?.addEventListener('change', apartments.update);
   const updateStreet = addStreet(scene, camera, seed, environment.night);
+  tiles.fitTerrain();
   controls?.addEventListener('change', updateStreet);
   if (debugging) window.__facade = apartments.counts;
   const sync = fixed ? null : addEnvironmentControls(state);
