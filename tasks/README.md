@@ -11,7 +11,8 @@ Her görev bir YAML dosyasıdır. Şema ve akış: [docs/harness.md](../docs/har
 | `context` | Agent'a verilecek dosyalar |
 | `acceptance` | Hepsi 0 ile çıkmalı |
 | `budget` | `max_credits` (görev toplamı), `max_attempts` |
-| `status` | `pending` · `running` · `done` · `blocked` |
+| `gate` | İsteğe bağlı; `true` ise aşama çıkışıdır ve kullanıcı onayı ister (K14) |
+| `status` | `pending` · `running` · `awaiting-approval` · `done` · `blocked` |
 | `notes` | Denemeler arası kısa özet (transkript değil) |
 
 ## Runner v0
@@ -35,3 +36,14 @@ Runner başarılı değişiklikleri yerel `main` ile birleştirir ve worktree'yi
 Görev ve `state/` kayıtlarını ayrı commit eder, push yapmaz. `blocked` olursa oluşturulmuş
 `.worktrees/<id>` inceleme için korunur. Yeniden denemeden önce değişiklikleri değerlendir,
 worktree'yi kaldır ve görevi `pending` yap. Elle yürütülen T-0001'in durumunu da elle güncelle.
+
+## Aşama kapısı
+`gate: true` olan görev kontroller geçince `main` ile birleştirilir ama `awaiting-approval`
+durumunda kalır; ona bağlı görevler başlamaz. Raporu ve görüntüleri inceledikten sonra
+etkileşimli bir terminalde onayla:
+
+```sh
+npm run task -- approve T-0031
+```
+
+Komut görev kimliğini yeniden yazmanı ister; ajanların başlattığı süreçlerde çalışmaz.

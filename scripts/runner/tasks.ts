@@ -12,14 +12,16 @@ type Task = {
   goal: string;
   acceptance: string[];
   budget: { max_credits: number; max_attempts: number };
-  status: "pending" | "running" | "done" | "blocked";
+  gate?: boolean;
+  status: "pending" | "running" | "awaiting-approval" | "done" | "blocked";
   notes: string;
 };
 
 const text = (v: unknown): v is string => typeof v === "string" && !!v.trim();
 const list = (v: unknown): v is string[] => Array.isArray(v) && v.every(text);
 const local = (path: string) => !/^(\/|[A-Za-z]:)|(^|\/)\.\.(\/|$)|[\\\0\r\n]/.test(path);
-const fields = ["id", "title", "type", "depends_on", "touches", "context", "goal", "acceptance", "budget", "status", "notes"];
+const fields = ["id", "title", "type", "depends_on", "touches", "context", "goal", "acceptance", "budget", "gate", "status", "notes"];
+const statuses = ["pending", "running", "awaiting-approval", "done", "blocked"];
 
 function validate(t: unknown, id: string): asserts t is Task {
   if (!t || typeof t !== "object") throw Error(`${id}: YAML nesnesi gerekli`);
@@ -34,7 +36,9 @@ function validate(t: unknown, id: string): asserts t is Task {
       !list(task.acceptance) || !task.acceptance.length || task.acceptance.some(c => /\bgit\s+push\b/.test(c)) ||
       !b || Object.keys(b).length !== 2 || !Number.isSafeInteger(b.max_attempts) || b.max_attempts < 1 ||
       !Number.isFinite(b.max_credits) || b.max_credits <= 0 ||
-      !task.status || !["pending", "running", "done", "blocked"].includes(task.status)) {
+      (task.gate !== undefined && typeof task.gate !== "boolean") ||
+      (task.status === "awaiting-approval" && !task.gate) ||
+      !task.status || !statuses.includes(task.status)) {
     throw Error(`${id}: geçersiz görev şeması (tasks/README.md)`);
   }
 }

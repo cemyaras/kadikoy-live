@@ -4,9 +4,9 @@
 |---|---|---|
 | A0 Kurulum | Belgeler, runner v0, proje iskeleti, veri denetimi, spike görevleri | Runner bir görevi uçtan uca çalıştırıp kaydediyor |
 | A1 Spike'lar | S1 motor, S2 veri derleme, S3 bina kiti | K4 teyit edildi, performans bütçeleri sabitlendi |
-| A2 Altın sahne | İskele–Çarşı–Boğa; önemli objeler, kitler, sokak eşyası, gece/gündüz, hava | Referans görüntüler onaylandı (kalite standardı) |
-| A3 Çekirdek | Rıhtım–Bahariye–Süreyya; vapur, T3, otobüs; TR/EN arayüz | Bütçeler içinde çekirdek alan |
-| A4 Yaşam katmanı | Yaya, kedi, martı, trafik yoğunluğu, maç günü | Deterministik simülasyon testleri |
+| A2 Altın sahne | İskele–Çarşı–Boğa; arazi, önemli objeler, kitler, sokak eşyası, gece/gündüz, hava | Referans görüntüleri kullanıcı `approve` ile onayladı (K14) |
+| A3 Çekirdek | Rıhtım–Bahariye–Süreyya; T3, otobüs, araç trafiği, kediler | Bütçeler içinde çekirdek alan |
+| A4 Yaşam katmanı | Yaya, trafik yoğunluğu, maç günü | Deterministik simülasyon testleri |
 | A5 Genişleme | Moda, Haydarpaşa, Fenerbahçe | Karo streaming ile genişleme |
 
 ## A0 görevleri
@@ -35,3 +35,26 @@ Ara çekimler mevcut `compiler/shots.ts` setini kullanır. T-0019, kadrajları `
 taşır. Sabit çekimler canlı ağa bağlı olmadığından T-0018'i beklemez. A2 çıkışı için canlı mod da
 tamamlanmalı ve [art bible §7–§8](art-bible.md) görüntüleri insan tarafından onaylanmalıdır.
 Tarifeli ulaşım, T3 ve otobüs hareketi A3 kapsamındadır.
+
+## A2 revizyonu (2026-12-14)
+
+T-0019 kullanıcı onayı almadığı için A2 açık (K15). Aşama kapısı (K14) runner'da uygulandı.
+
+| Görev | Çıktı | Doğrudan ön koşullar |
+|---|---|---|
+| T-0020 | FABDEM arazi verisi (K13) | — |
+| T-0021 | Arazi yüzeyi, bina tabanları, `heightAt` | T-0020 |
+| T-0022 | Sahne objelerinin araziye oturtulması | T-0021 |
+| T-0023 | Arayüz (K16) | — (paralel) |
+| T-0024 | Temsili vapur tarifesi ve çoklu vapur (K17) | — (paralel) |
+| T-0025 | Martılar (K17) | T-0024 |
+| T-0026 | Bina renk/malzeme çeşitliliği ve cephe detayı | T-0022 |
+| T-0027 | Çatılar | T-0026 |
+| T-0028 | Kıyı, rıhtım ve deniz kenarı | T-0022 |
+| T-0029 | Sokak zemini, kaldırımlar, ağaç yoğunluğu | T-0022 |
+| T-0030 | Işık ve renk tonu | T-0026, T-0027, T-0028, T-0029 |
+| T-0031 | A2 çıkışı; `gate: true`, kullanıcı `approve` ile kapatır | T-0023, T-0025, T-0030 |
+
+Kod değiştiren görevlerden sonra yayındaki sitenin güncellenmesi için veri yeniden derlenip
+`npm run release:data` ile yayımlanmalı ve `DATA_VERSION` güncellenmelidir.
+A3'ün ilk işleri: T3, İETT otobüsleri (GTFS), araç trafiği ve kediler (K17).

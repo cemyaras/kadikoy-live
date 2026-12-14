@@ -46,7 +46,9 @@ export function command({ task, doc }: Entry, attempt: number, session: string, 
 }
 
 export async function run(cwd: string, program: string, args: string[], onLine?: (s: string) => void) {
-  const child = spawn(program, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
+  // Ajan ve kabul komutları bu işaretle çalışır; `approve` bu ortamda reddedilir (K14).
+  const env = { ...process.env, KADIKOY_RUNNER_CHILD: "1" };
+  const child = spawn(program, args, { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
   const tail: string[] = [];
   function keep(line: string) {
     tail.push(line);

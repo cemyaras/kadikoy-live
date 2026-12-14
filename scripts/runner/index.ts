@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { matchesGlob } from "node:path";
+import { createInterface } from "node:readline/promises";
 import { classify, command, invoke, run } from "./cli.js";
 import { minCredits } from "./config.js";
 import { loadTasks, save, type Entry } from "./tasks.js";
@@ -97,9 +98,11 @@ async function execute(tasks: Entry[], entry: Entry, dry: boolean) {
     let reviewRequired = task.type === "architecture" ||
       touches.some(p => /^(src\/render|compiler|(?:src\/)?(?:contracts?|schemas?))(\/|$)/.test(p));
     let notes = "";
-    let status: "done" | "blocked" | "running" = "blocked";
+    let status: "done" | "awaiting-approval" | "blocked" | "running" = "blocked";
     try {
+      const head = main("rev-parse", "HEAD");
       const usage = await invoke(cwd, cmd);
+      if (main("rev-parse", "HEAD") !== head) throw Error("Ajan çalışırken main değişti; inceleme gerekli.");
       const { nano } = usage;
       if (nano == null || !Number.isSafeInteger(nano) || nano < previous.nano) {
         throw Error(usage.error || "Kredi kullanımı doğrulanamadı.");
@@ -130,8 +133,9 @@ async function execute(tasks: Entry[], entry: Entry, dry: boolean) {
         const finalLines = inspect(cwd, base, touches);
         reviewRequired ||= attempt > 1 || finalLines > 300;
         merge(cwd, `${id}: ${task.title}`);
-        status = "done";
-        notes = `${attempt}. denemede kontroller geçti, main ile birleştirildi.`;
+        status = task.gate ? "awaiting-approval" : "done";
+        notes = `${attempt}. denemede kontroller geçti, main ile birleştirildi.` +
+          (task.gate ? ` Kullanıcı onayı bekleniyor: npm run task -- approve ${id}` : "");
       } else if (spent >= budget.max_credits * 1e9) {
         notes += " Kredi bütçesi tükendi.";
       } else if (attempt === 2 && max === 3 && budget.max_credits - spent / 1e9 < minCredits) {
@@ -152,12 +156,41 @@ async function execute(tasks: Entry[], entry: Entry, dry: boolean) {
     if (status !== "running") break;
   }
   commitState(entry, true);
-  if (task.status === "done") main("worktree", "remove", cwd);
+  if (task.status === "done" || task.status === "awaiting-approval") main("worktree", "remove", cwd);
   else process.exitCode = 1;
+}
+
+// Aşama kapısı (K14): yalnızca kullanıcı, ana çalışma ağacında ve etkileşimli terminalde onaylar.
+async function approve(id: string) {
+  if (!process.stdin.isTTY || !process.stdout.isTTY || process.env.CI || process.env.KADIKOY_RUNNER_CHILD) {
+    throw Error("approve yalnızca kullanıcı tarafından etkileşimli terminalde çalıştırılır.");
+  }
+  if (main("rev-parse", "--git-dir") !== main("rev-parse", "--git-common-dir") ||
+      main("branch", "--show-current") !== "main") {
+    throw Error("approve yalnızca ana çalışma ağacında, main dalında çalışır.");
+  }
+  const tasks = loadTasks();
+  const entry = tasks.find(t => t.task.id === id);
+  if (!entry || entry.task.status !== "awaiting-approval") throw Error(`${id} onay beklemiyor.`);
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await rl.question(`${id} (${entry.task.title}) çıktısını incelediysen onay için kimliği yaz: `);
+  rl.close();
+  if (answer.trim() !== id) throw Error("Onay verilmedi.");
+  const timestamp = new Date();
+  const notes = `${entry.task.notes} Kullanıcı onayladı: ${timestamp.toISOString().slice(0, 10)}.`.trim();
+  mkdirSync("state", { recursive: true });
+  appendFileSync("state/runs.jsonl", JSON.stringify({ id, timestamp, approval: true, status: "done" }) + "\n");
+  save(tasks, entry, "done", notes);
+  commitState(entry, true);
+  console.log(`${id} [done] onaylandı.`);
 }
 
 async function start() {
   const args = process.argv.slice(2);
+  if (args[0] === "approve") {
+    if (args.length !== 2 || !/^T-\d{4}$/.test(args[1])) throw Error("npm run task -- approve <T-XXXX>");
+    return approve(args[1]);
+  }
   const dry = args.includes("--dry-run");
   const [id] = args.filter(a => a !== "--dry-run");
   if (!id || args.length !== (dry ? 2 : 1)) throw Error("npm run task -- <T-XXXX|next|all> [--dry-run]");

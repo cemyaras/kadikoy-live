@@ -51,7 +51,8 @@ acceptance:               # deterministik kontroller
   - npm run test -- sea
   - npm run shots -- --cams golden --compare
 budget: { max_credits: 30, max_attempts: 3 }
-status: pending           # pending | running | done | blocked
+status: pending           # pending | running | awaiting-approval | done | blocked
+gate: false               # true: aşama çıkışı; kontroller geçince awaiting-approval (K14)
 notes: ""                 # denemeler arası kısa özet (transkript değil)
 ```
 
@@ -98,7 +99,8 @@ Görsel review: yalnızca graphics görevlerinde veya ekran görüntüsü farkı
 - Otomatik: worktree içinde dosya düzenleme, `npm`/`python`/test/build komutları, yerel git commit, kontroller geçtiyse yerel main'e birleştirme.
 - Push: yalnızca kullanıcı elle yapar; agent'lar için `git push` yasak.
 - Yasak: her türlü `git push`, worktree dışında silme, izin listesi dışındaki ağ erişimi.
-- İnsan onayı yalnızca şunlarda: yeni bağımlılık, yeni veri kaynağı veya lisans değişikliği, karar kaydında (ADR) değişiklik, kredi tavanının yükseltilmesi.
+- İnsan onayı yalnızca şunlarda: yeni bağımlılık, yeni veri kaynağı veya lisans değişikliği, karar kaydında (ADR) değişiklik, kredi tavanının yükseltilmesi, aşama çıkışı (K14).
+- Aşama kapısı (K14): `gate: true` olan görev kontroller geçince `awaiting-approval` olur; yalnızca kullanıcı `npm run task -- approve <id>` ile `done` yapar. Komut etkileşimli terminal, ana çalışma ağacı ve `main` dalı ister; runner'ın başlattığı süreçlerde (`KADIKOY_RUNNER_CHILD`) reddedilir. Runner, ajan çalışırken `main` değişirse görevi durdurur. Copilot CLI izin kuralları `npm run`'ın alt komutunu ayırt edemediği için `npm run task` ayrıca yasaklanamaz.
 
 ## 9. Context ve token yönetimi
 - AGENTS.md kısa tutulur; ayrıntı belgelere yönlendirilir.
