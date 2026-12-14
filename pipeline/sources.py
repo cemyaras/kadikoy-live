@@ -27,3 +27,20 @@ OSM_QUERIES = {
     "tram": f'nwr["railway"~"^(tram|light_rail|station|tram_stop)$"]({BBOX});',
     "shops": f'nwr["shop"]({BBOX});',
 }
+
+FABDEM_VERSION = "V1-2"
+FABDEM_TILE = f"N40E029_FABDEM_{FABDEM_VERSION}.tif"
+FABDEM_ZIP_URL = (
+    "https://data.bris.ac.uk/datasets/s5hqmjcdj8yo2ibzi9b4ew3sn/"
+    f"N40E020-N50E030_FABDEM_{FABDEM_VERSION}.zip"
+)
+FABDEM_LICENSE = "CC BY-NC-SA 4.0"
+FABDEM_CITATION = (
+    "Hawker, L. ve ark. (2022), Environmental Research Letters 17, 024016, "
+    "doi:10.1088/1748-9326/ac4d4f"
+)
+TERRAIN_CELL = 5.0  # m
+TERRAIN_BUFFER = 150.0  # m, kırpma tamponu
+# Rıhtım–Altıyol yükseliş profili uç noktaları (boylam, enlem); yaklaşık.
+PROFILE_START = (29.0232, 40.9909)
+PROFILE_END = (29.0289, 40.9924)
