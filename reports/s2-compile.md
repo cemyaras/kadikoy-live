@@ -6,7 +6,7 @@ Manifest sınırları [minX, minZ, maxX, maxZ], X doğu, Z güney. Tek LOD, GLB 
 Bina AO (COLOR_0, doğrusal RGB): 133–255 / 255.
 Ayrı arazi: FABDEM V1-2 (CC BY-NC-SA 4.0), 147 × 127 float32, 0.00–29.98 m; 74676 bayt.
 
-**16 karo** (250 × 250 m), toplam **708788 bayt**. GIS ve derleme: **4.85 sn**.
+**16 karo** (250 × 250 m), toplam **708788 bayt**. GIS ve derleme: **21.54 sn**.
 
 | Karo | GLB (bayt) |
 |---|---:|
