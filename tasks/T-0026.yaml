@@ -1,0 +1,51 @@
+id: T-0026
+title: A2 bina renk ve malzeme çeşitliliği, cephe detayı
+type: graphics
+depends_on: [ T-0022 ]
+touches:
+  - compiler/facade/**
+  - compiler/ao.ts
+  - compiler/mesh.ts
+  - src/render/facade/**
+  - tests/facade-lod.spec.ts
+  - reports/a2-facade.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/decisions.md
+  - reports/a2-kits.md
+  - reports/a2-golden.md
+  - compiler/facade/plan.ts
+  - compiler/mesh.ts
+  - compiler/ao.ts
+  - src/render/facade/index.ts
+  - src/render/facade/modules.ts
+  - src/render/facade/mass.ts
+goal: |
+  K15'teki sorunu çöz: binalar büyük ölçüde aynı beyaz ve bej kutular (modüller < 400 satır).
+  Renk: art bible §3 paletine dayanan, tipoloji ve sokak bazlı bir dağılım kur (krem sıva, okr,
+  bej-gri, soluk pastel, yer yer tuğla ve koyu gri). Seçim özellik kimliğinden seed'li olsun.
+  Aynı sokakta ritim olsun; ne tekdüze ne de gürültü gibi rastgele. Bitişik iki bina aynı tonda
+  olmasın. Zemin kat dükkân bandını ve §4'teki kirlenme gradyanını (zemine yakın koyulaşma,
+  pencere altı akıntıları) vertex rengiyle ekle. L2 kütleleri de aynı paleti taşısın; uzaktan
+  bakınca da çeşitlilik okunsun.
+  Cephe: Kadıköy apartmanlarına özgü öğeler ekle:
+  - balkon tipleri (çıkma, gömme, ferforje korkuluk);
+  - cumba ya da çıkma kutu pencere;
+  - alüminyum ve ahşap doğrama, panjur;
+  - klima dış ünitesi, kepenk.
+  L0 ve L1 bütçelerini aşma; instanced havuzları kullan.
+  tests/facade-lod.spec.ts'ye renk çeşitliliği ölçütü ekle: farklı ton sayısı ve komşu
+  binalarda aynı ton oranı.
+  reports/a2-facade.md: Çarşı, Altıyol ve kuşbakışı karelerinde önce/sonra karşılaştırması,
+  palet dağılım tablosu, üçgen ve çizim çağrısı farkı, art bible §2'ye göre dürüst değerlendirme.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/facade-lod.spec.ts
+  - npm run shots -- --cams golden
+  - test -s reports/a2-facade.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

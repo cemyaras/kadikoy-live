@@ -1,0 +1,48 @@
+id: T-0028
+title: A2 kıyı, rıhtım ve deniz kenarı
+type: graphics
+depends_on: [ T-0022 ]
+touches:
+  - compiler/**
+  - src/render/sea/**
+  - src/render/shore/**
+  - src/render/landmarks/piers.ts
+  - src/main.ts
+  - tests/shore.spec.ts
+  - reports/s2-compile.md
+  - reports/a2-shore.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - reports/a2-sea.md
+  - reports/a2-piers.md
+  - reports/a2-terrain.md
+  - compiler/geometry.py
+  - compiler/index.ts
+  - src/render/sea/index.ts
+  - src/render/landmarks/piers.ts
+  - src/terrain/index.ts
+goal: |
+  Deniz kenarı kaba; art bible §2'deki taş rıhtımı kur (modüller < 400 satır).
+  - Kıyı boyunca deniz seviyesinin altından kara kotuna çıkan taş rıhtım duvarı ve üst bordür.
+  - Ferforje korkuluk (alfa kart).
+  - Rıhtım yürüyüş yolu ve kaldırımı, babalar.
+  - İskelelerle kıyının temiz birleşimi.
+  Deniz: kıyıya yakın sığ su renk geçişi ve duvar dibinde ince köpük çizgisi (TSL). Bunlar
+  derleyicinin ürettiği kıyı mesafesi alanından gelsin. ShaderMaterial kullanma.
+  OSM kıyı çizgisinin konumunu değiştirme; yumuşatma yalnızca görsel kenarda olsun.
+  Gece Rıhtım ve yağmurlu iskele kareleri de doğru görünsün.
+  tests/shore.spec.ts: duvar üstü kara kotuyla eşleşiyor, kıyı boyunca boşluk yok, iskele ile
+  duvar birbirine girmiyor.
+  reports/a2-shore.md: panorama ve gece Rıhtım karelerinde önce/sonra karşılaştırması, bütçe
+  etkisi, dürüst değerlendirme.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/shore.spec.ts tests/ferry.spec.ts tests/terrain.spec.ts
+  - npm run shots -- --cams golden
+  - test -s reports/a2-shore.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

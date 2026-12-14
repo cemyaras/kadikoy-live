@@ -1,0 +1,41 @@
+id: T-0025
+title: A2 martılar
+type: graphics
+depends_on: [ T-0024 ]
+touches:
+  - src/render/birds/**
+  - src/main.ts
+  - tests/gulls.spec.ts
+  - reports/a2-gulls.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - reports/a2-ferries.md
+  - src/sim/ferry/index.ts
+  - src/render/sea/index.ts
+  - src/render/environment/index.ts
+  - src/main.ts
+goal: |
+  K17: Martı ekle (modüller < 400 satır).
+  Davranış:
+  - Kıyı boyunca süzülme ve daire çizme.
+  - Kalkan ya da yanaşan vapurların arkasından takip (T-0024 konumlarından).
+  - İskele babalarına ve korkuluklara konma.
+  Görünüm: kanat çırpma TSL ile vertex üzerinde yapılsın; ShaderMaterial kullanma. Yakında
+  low-poly gövde, uzakta basit kart ya da nokta kullan.
+  Martılar seed ve simülasyon zamanından deterministik olsun; Math.random() kullanma.
+  Gece sayıları azalsın. Yağmur ve fırtınada alçalıp kıyıya toplansınlar.
+  Bütçe: çizim çağrısı ≤ 2, üçgen ≤ 20 bin.
+  tests/gulls.spec.ts: aynı zamanda aynı konumlar çıkıyor, gece sayı azalıyor, vapur takibi
+  çalışıyor.
+  reports/a2-gulls.md: davranışlar, sayı-zaman tablosu ve bütçe.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/gulls.spec.ts tests/ferry.spec.ts
+  - npm run shots -- --cams golden
+  - test -s reports/a2-gulls.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

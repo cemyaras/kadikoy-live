@@ -1,0 +1,48 @@
+id: T-0029
+title: A2 sokak zemini, kaldırımlar ve ağaç yoğunluğu
+type: graphics
+depends_on: [ T-0022 ]
+touches:
+  - compiler/**
+  - src/render/street/**
+  - src/main.ts
+  - tests/street.spec.ts
+  - reports/s2-compile.md
+  - reports/a2-street-v2.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - reports/a2-street.md
+  - reports/a2-terrain.md
+  - compiler/geometry.py
+  - compiler/index.ts
+  - src/render/street/index.ts
+  - src/render/street/plan.ts
+  - src/render/street/models.ts
+  - src/terrain/index.ts
+goal: |
+  Sokak zemini ve yeşillik zayıf; bunları güçlendir (modüller < 400 satır).
+  Zemin, OSM highway türüne göre ayrışsın:
+  - araç yolları asfalt;
+  - çarşı içi yaya sokakları parke ya da Arnavut kaldırımı (prosedürel, düşük frekanslı;
+    foto doku yok);
+  - kaldırımlar bordürlü ve 15 cm yükseltili;
+  - ana kavşaklarda yaya geçidi.
+  Boğa mozaiği ve meydanlarla uyumlu olsun. Zemin araziyi izlesin (T-0021).
+  Ağaçlar: OSM'deki 139 ağaç yetersiz. Cadde kenarlarında seed'li çınar ve ıhlamur dizileri,
+  meydanlarda gruplar, Osmanağa çevresinde büyük çınarlar olsun. Ağaçlar binaya, yola ve
+  vapur iskelesine girmesin. L1/L2'de instanced ya da impostor kullan; bütçeyi raporla.
+  tests/street.spec.ts: yol türüne göre malzeme ataması, ağaç-bina çakışması yok, bordür
+  arazinin üstünde.
+  reports/a2-street-v2.md: Çarşı ve Altıyol karelerinde önce/sonra karşılaştırması, ağaç
+  sayıları, bütçe.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/street.spec.ts tests/terrain.spec.ts
+  - npm run shots -- --cams golden
+  - test -s reports/a2-street-v2.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

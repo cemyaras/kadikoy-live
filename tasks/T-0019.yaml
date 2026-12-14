@@ -47,4 +47,4 @@ acceptance:
   - test -s reports/a2-golden.md
 budget: { max_credits: 200, max_attempts: 3 }
 status: done
-notes: "1. denemede kontroller geçti, main ile birleştirildi."
+notes: "1. denemede kontroller geçti, main ile birleştirildi. K15: kullanıcı onayı yok; A2 çıkışı T-0031'e taşındı."

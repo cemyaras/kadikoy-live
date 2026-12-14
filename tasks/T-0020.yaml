@@ -1,0 +1,53 @@
+id: T-0020
+title: A2 FABDEM arazi verisi
+type: standard
+depends_on: []
+touches:
+  - pipeline/terrain.py
+  - pipeline/sources.py
+  - pipeline/requirements.txt
+  - pipeline/test_terrain.py
+  - reports/a2-terrain-data.md
+  - ATTRIBUTION.md
+  - docs/data-sources.md
+context:
+  - AGENTS.md
+  - docs/decisions.md
+  - docs/data-sources.md
+  - docs/architecture.md
+  - pipeline/sources.py
+  - pipeline/fetch.py
+  - pipeline/golden.py
+goal: |
+  K13'e göre altın sahne için FABDEM V1-2 arazisini üret (modüller < 400 satır).
+  Kaynak, Bristol Üniversitesi veri deposundaki
+  https://data.bris.ac.uk/datasets/s5hqmjcdj8yo2ibzi9b4ew3sn/N40E020-N50E030_FABDEM_V1-2.zip (2,1 GB).
+  Zip'in tamamını indirme. HTTP Range istekleriyle merkez dizini oku ve yalnızca
+  N40E029_FABDEM_V1-2.tif dosyasını çek. Bu dosya zip içinde sıkıştırılmadan saklanıyor
+  (~23 MB); yöntem 2026-12-14'te doğrulandı. Dosyayı data/raw/ altında önbelleğe al ve
+  sistem curl'ünü fetch.py'deki gibi kullan.
+  URL, sürüm, karo adı ve lisansı pipeline/sources.py'de sabitle. GeoTIFF okumak için
+  pipeline/requirements.txt'e rasterio eklemek onaylıdır; başka bağımlılık ekleme.
+  Altın sahne kutusunu en az 150 m tamponla kırp. EPSG:32635'e ve golden.py'deki sahne
+  orijinine hizalı 5 m'lik bir ızgaraya bilineer örnekle. Deniz pikselleri ≤ 0 m olsun ve
+  OSM kıyı çizgisinde kara 0 m'den başlasın. 30 m'lik basamakları yumuşat ama yokuşları
+  düzleştirme. Sonucu data/canonical/golden/terrain.* olarak sabit ve belgelenmiş bir
+  biçimde yaz: ızgara boyutu, orijin, hücre boyu, birim, kaynak ve lisans meta verisi.
+  Komut: uv run --with-requirements pipeline/requirements.txt python -m pipeline.terrain.
+  K7 notuna uy: arazi ODbL katmanlarıyla aynı dosyaya girmez.
+  Denetim: OSM ele ve incline etiketlerini Overpass mirror'larından çekmeyi dene; erişilemezse
+  bunu raporda belirt. Kıyı çizgisi boyunca ve kontrol noktalarındaki farkı, en küçük, en büyük
+  ve ortalama eğimi ve Rıhtım–Altıyol yükseliş profilini reports/a2-terrain-data.md'ye yaz.
+  Bilinen sınırlamaları da ekle (30 m çözünürlük, ML artıkları).
+  ATTRIBUTION.md'ye FABDEM atfını ekle: Hawker ve ark. (2022), Environmental Research
+  Letters 17 024016, CC BY-NC-SA 4.0. Copernicus GLO-30 satırını FABDEM'in kaynağı olarak koru.
+  docs/data-sources.md'de FABDEM satırının durumunu güncelle.
+  pipeline/test_terrain.py: ızgara hizası, denizin ≤ 0 olması ve aynı girdiyle aynı çıktı.
+acceptance:
+  - uv run --with-requirements pipeline/requirements.txt python -m pipeline.terrain
+  - uv run --with-requirements pipeline/requirements.txt python -m unittest pipeline.test_terrain
+  - test -s reports/a2-terrain-data.md
+  - grep -q FABDEM ATTRIBUTION.md
+budget: { max_credits: 100, max_attempts: 3 }
+status: pending
+notes: ""

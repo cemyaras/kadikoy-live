@@ -1,0 +1,50 @@
+id: T-0022
+title: A2 sahne objelerinin araziye oturtulması
+type: graphics
+depends_on: [ T-0021 ]
+touches:
+  - compiler/facade/**
+  - src/render/**
+  - src/main.ts
+  - tests/terrain.spec.ts
+  - tests/facade-lod.spec.ts
+  - tests/ferry.spec.ts
+  - scripts/shots/cameras.json
+  - reports/a2-terrain.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - reports/a2-terrain.md
+  - reports/a2-kits.md
+  - reports/a2-landmarks.md
+  - reports/a2-street.md
+  - src/terrain/index.ts
+  - src/main.ts
+  - src/render/facade/index.ts
+  - src/render/street/plan.ts
+  - src/render/landmarks/parts.ts
+  - compiler/facade/plan.ts
+goal: |
+  T-0021'deki heightAt ile bütün sahne objelerini araziye oturt (modüller < 400 satır):
+  - L0/L1/L2 cephe modülleri ve dükkân kiti;
+  - sokak eşyası, ağaçlar ve gece lambaları;
+  - Boğa ve çakıl mozaik, Osmanağa Camii, Aya Efimia, tarihi çarşı;
+  - iskele bağlantıları.
+  Cephe modülleri binanın yeni taban ve çatı kotunu izlesin.
+  Ağaç ve lamba gibi dikey objeler eğimli zeminde de düşey dursun. Geniş tabanlı objeler
+  (Boğa kaidesi, mozaik, çarşı yapıları) alçak tarafta kaide ya da temel göstersin; havada
+  kalma ya da gömülme olmasın. İskeleler ve vapur deniz seviyesinde kalsın.
+  Testlerde örneklenmiş objelerin taban kotu ile heightAt farkı ≤ 0,1 m olsun; kaideli objeler
+  için toleransı açıkça tanımla. Mevcut LOD ve vapur testleri geçmeye devam etsin.
+  Kameraları yalnızca gerekirse düzelt. reports/a2-terrain.md'ye "Yerleşim" bölümü ekle:
+  hangi objeler taşındı, hangi toleranslar kullanıldı ve iki profilde görünen sorunlar.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/terrain.spec.ts tests/facade-lod.spec.ts tests/ferry.spec.ts
+  - npm run shots -- --cams golden
+  - grep -q "Yerleşim" reports/a2-terrain.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

@@ -1,0 +1,48 @@
+id: T-0031
+title: A2 çıkışı - altın kareler ve kullanıcı onayı
+type: graphics
+depends_on: [ T-0023, T-0025, T-0030 ]
+touches:
+  - scripts/shots/cameras.json
+  - reports/shots/baseline/*.png
+  - reports/a2-golden.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/decisions.md
+  - docs/architecture.md
+  - reports/a2-golden.md
+  - reports/a2-terrain.md
+  - reports/a2-facade.md
+  - reports/a2-roofs.md
+  - reports/a2-shore.md
+  - reports/a2-street-v2.md
+  - reports/a2-grade.md
+  - reports/a2-ui.md
+  - reports/a2-ferries.md
+  - reports/a2-gulls.md
+  - scripts/shots/cameras.json
+gate: true
+goal: |
+  A2 revizyonunu kapat (K14, K15). Önce golden ve weather setlerini çek ve görüntüleri incele.
+  Arazi kadrajı değiştirdiyse kamera konumlarını yalnızca konuyu kadrajda tutmak için düzelt.
+  Ardından her set için bir kez --update-baseline çalıştır.
+  reports/a2-golden.md'yi yeniden yaz:
+  - görüntü dizini ve iki profilin sayaçları;
+  - taslak bütçelerle karşılaştırma;
+  - art bible §2'deki her karakter gözlemi için "sahnede var / kısmen / yok" tablosu;
+  - §8 için ilk üç karede Kadıköy'ü bilen birinin neyi tanıyacağı ve neyi eksik bulacağına dair
+    dürüst liste.
+  Onay iddia etme. Rapor "Kullanıcı onayı bekleniyor; npm run task -- approve T-0031" ile bitsin.
+  Kabulde referansları yenileme; eşiği değiştirme.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke
+  - npm run shots -- --cams golden --compare
+  - npm run shots -- --cams weather --compare
+  - grep -q "approve T-0031" reports/a2-golden.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

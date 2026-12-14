@@ -1,0 +1,41 @@
+id: T-0030
+title: A2 ışık ve renk tonu
+type: graphics
+depends_on: [ T-0026, T-0027, T-0028, T-0029 ]
+touches:
+  - src/render/environment/**
+  - src/main.ts
+  - tests/environment.spec.ts
+  - reports/a2-grade.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/decisions.md
+  - reports/a2-light.md
+  - reports/a2-environment.md
+  - reports/a2-facade.md
+  - reports/a2-shore.md
+  - src/render/environment/index.ts
+  - src/main.ts
+goal: |
+  Yeni malzemelerle ışığı ve renk tonunu art bible §1 tezine göre yeniden dengele
+  (modüller < 400 satır). Hedef "Kadıköy'ün akşamüstü": batıdan gelen alçak, sıcak güneş;
+  sıcak gölge, gökyüzünden gelen ortam ışığı, hafif doygun ama karikatür olmayan renkler.
+  Ayarlanacaklar: tone mapping ve pozlama, güneş ve ortam oranı, gölge rengi, sis ve hava
+  perspektifi, gece sodyum (#FFB25E) ile LED (#F4F1E6) dengesi.
+  Son işlem gerekiyorsa yalnızca TSL tabanlı three.js PostProcessing kullan. EffectComposer
+  ve ShaderMaterial kullanma. Mobil bütçeyi aşma.
+  K9'daki yedi hava modunun hepsini kontrol et; geçişler yumuşak kalsın.
+  reports/a2-grade.md: altın ve hava setlerinde önce/sonra karşılaştırması, kullanılan
+  değerler, maliyet, art bible §1'e göre dürüst değerlendirme.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/environment.spec.ts
+  - npm run shots -- --cams golden
+  - npm run shots -- --cams weather
+  - test -s reports/a2-grade.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

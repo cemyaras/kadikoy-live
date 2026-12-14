@@ -1,0 +1,59 @@
+id: T-0023
+title: A2 arayüzü (yer geçişi, dil, saat-hava paneli, atıf, mini harita)
+type: graphics
+depends_on: []
+touches:
+  - src/ui/**
+  - src/i18n/**
+  - src/main.ts
+  - index.html
+  - compiler/minimap.ts
+  - compiler/index.ts
+  - tests/ui.spec.ts
+  - tests/environment.spec.ts
+  - reports/a2-ui.md
+context:
+  - AGENTS.md
+  - docs/decisions.md
+  - docs/art-bible.md
+  - ATTRIBUTION.md
+  - index.html
+  - src/main.ts
+  - src/ui/shell/index.ts
+  - src/ui/environment/index.ts
+  - src/i18n/tr.ts
+  - src/i18n/en.ts
+  - src/i18n/index.ts
+  - tests/environment.spec.ts
+  - compiler/index.ts
+goal: |
+  K16 arayüzünü kur (modüller < 400 satır, yeni bağımlılık yok). Ayrı başlık ya da logo
+  ekleme. Mevcut yükleme kabuğunu (src/ui/shell) koru ya da sadeleştir.
+  - Yerlere hızlı geçiş: İskele meydanı, Rıhtım, Çarşı, Osmanağa, Boğa ve Altıyol, Kuşbakışı.
+    Kamera yumuşakça uçsun ve MapControls ile uyumlu kalsın. Liste veri olarak tutulsun; Moda
+    gibi alan dışındaki yerler alan genişleyince eklenecek.
+  - TR/EN dil seçimi: ?lang= ve localStorage ile kalıcı olsun ve html lang özniteliği güncellensin.
+    Bütün metinler tr/en sözlüklerinde dursun.
+  - Saat ve hava paneli: yenile; kompakt ve mobilde rahat kullanılabilir olsun. Canlı ve
+    manuel durum net görünsün. K9'daki yedi mod korunsun.
+  - Atıf ve bilgi paneli: proje açıklaması ve ATTRIBUTION.md'deki kaynakların tr/en özeti,
+    bağlantılarıyla birlikte.
+  - Mini harita: derleyici compiler/minimap.ts ile dist/tiles/ altına hafif bir 2B özet yazsın
+    (kıyı, ana yollar, bina blokları). Çalışma anında ikinci bir 3B render yapma. Mini harita
+    kamera konumunu ve bakış yönünü göstersin; tıklanınca oraya gidilsin.
+  Görsel dil art bible paletinden gelsin; sade, yarı saydam ve sahneyi kapatmayan bir tasarım
+  olsun. Klavye ile erişilebilsin ve aria etiketleri bulunsun. ?cam= çekimlerinde arayüz gizli
+  kalsın.
+  tests/ui.spec.ts: dil değişimi metinleri değiştiriyor; yer geçişi kamerayı hedefe götürüyor;
+  mini harita tıklaması çalışıyor; 390 × 844 mobil görünümde taşma ya da üst üste binme yok.
+  tests/environment.spec.ts'yi yeni seçicilere uyarla ama davranış kontrollerini azaltma.
+  reports/a2-ui.md: masaüstü ve mobil ekran görüntülerinin yolları, bileşenler, bilinen eksikler.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/ui.spec.ts tests/environment.spec.ts tests/smoke.spec.ts
+  - test -s reports/a2-ui.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""

@@ -1,0 +1,44 @@
+id: T-0027
+title: A2 çatılar (kırma çatı, teras, çatı katı)
+type: graphics
+depends_on: [ T-0026 ]
+touches:
+  - compiler/**
+  - src/render/facade/**
+  - tests/facade-lod.spec.ts
+  - reports/s2-compile.md
+  - reports/a2-roofs.md
+context:
+  - AGENTS.md
+  - docs/art-bible.md
+  - docs/decisions.md
+  - reports/a2-facade.md
+  - compiler/index.ts
+  - compiler/geometry.py
+  - compiler/mesh.ts
+  - compiler/facade/plan.ts
+  - src/render/facade/index.ts
+goal: |
+  Çatıların çoğu düz ve boş; bunu düzelt (modüller < 400 satır). Tipoloji kuralı:
+  - Tarihi çarşı yapıları ve 2–4 katlı binalar: kiremit (#B4553C tonları) kırma ya da beşik çatı.
+    Düzensiz ayak izinde basitleştirilmiş kalça çatı ya da straight skeleton kullan; bozuk geometri
+    üretme, gerekirse düz çatı + parapet'e düş.
+  - Apartmanlar: teras çatı + parapet. Bir kısmına geri çekilmiş çatı katı ekle. Çatı
+    ekipmanını (su deposu, güneş paneli, çanak anten, baca, asansör kulesi) seed'li yerleştir.
+  OSM'de roof:shape varsa ona öncelik ver.
+  K3 yüksekliklerini koru: yükseklik saçak kotudur, kırma çatı bunun üstüne çıkar. Bunu
+  reports/s2-compile.md'de belirt.
+  Arazi tabanları (T-0021) bozulmasın; L2'de çatı siluetleri okunsun.
+  Testte tipolojiye göre çatı türü dağılımını ve geçersiz üçgen olmadığını doğrula.
+  reports/a2-roofs.md: kuşbakışı ve panorama karelerinde önce/sonra karşılaştırması, çatı türü
+  dağılımı, üçgen maliyeti.
+acceptance:
+  - npm run typecheck
+  - npm run compile -- --area golden
+  - npm run build
+  - npm run test:smoke -- tests/facade-lod.spec.ts tests/terrain.spec.ts
+  - npm run shots -- --cams golden
+  - test -s reports/a2-roofs.md
+budget: { max_credits: 200, max_attempts: 3 }
+status: pending
+notes: ""
