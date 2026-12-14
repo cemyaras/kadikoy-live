@@ -21,7 +21,7 @@
 | T-0017 | A2 gece gündüz döngüsü ve K9 hava kontrolleri | done |
 | T-0018 | A2 K9 canlı hava bağlantısı | done |
 | T-0019 | A2 altın kamera seti ve referans görüntüler | done |
-| T-0020 | A2 FABDEM arazi verisi | pending |
+| T-0020 | A2 FABDEM arazi verisi | done |
 | T-0021 | A2 arazi yüzeyi, bina tabanları ve yükseklik örnekleyicisi | pending |
 | T-0022 | A2 sahne objelerinin araziye oturtulması | pending |
 | T-0023 | A2 arayüzü (yer geçişi, dil, saat-hava paneli, atıf, mini harita) | pending |

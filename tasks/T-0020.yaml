@@ -49,5 +49,5 @@ acceptance:
   - test -s reports/a2-terrain-data.md
   - grep -q FABDEM ATTRIBUTION.md
 budget: { max_credits: 100, max_attempts: 3 }
-status: pending
-notes: ""
+status: done
+notes: "1. denemede kontroller geçti, main ile birleştirildi."
