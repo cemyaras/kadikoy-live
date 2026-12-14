@@ -55,5 +55,5 @@ acceptance:
   - npm run test:smoke -- tests/ui.spec.ts tests/environment.spec.ts tests/smoke.spec.ts
   - test -s reports/a2-ui.md
 budget: { max_credits: 200, max_attempts: 3 }
-status: pending
-notes: ""
+status: blocked
+notes: "Error: Kapsam dışı: reports/s2-compile.md"
