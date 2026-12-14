@@ -55,5 +55,5 @@ acceptance:
   - npm run shots -- --cams golden
   - test -s reports/a2-terrain.md
 budget: { max_credits: 250, max_attempts: 3 }
-status: pending
-notes: ""
+status: done
+notes: "1. denemede kontroller geçti, main ile birleştirildi."
