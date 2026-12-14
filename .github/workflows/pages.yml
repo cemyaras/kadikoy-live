@@ -55,3 +55,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Yayındaki karoları tarayıcı gibi (sıkıştırmalı) doğrula
+        run: |
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/tiles"
+          sleep 30
+          manifest="$(curl -fsS "$base/manifest.json")" || { echo "manifest yok (veri sürümü yoksa normal)"; exit 0; }
+          echo "$manifest" | jq -r '.tiles[] | "\(.uri) \(.bytes)"' | while read -r uri bytes; do
+            got=$(curl -fsS --compressed "$base/$uri" | wc -c)
+            [ "$got" -eq "$bytes" ] || { echo "::error::$uri beklenen $bytes, gelen $got bayt"; exit 1; }
+          done
+

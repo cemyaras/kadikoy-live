@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { MeshoptEncoder } from 'meshoptimizer/encoder';
 import { WallAO } from './ao.js';
@@ -48,9 +48,11 @@ for (const [i, j, layer, height, rings] of polygons) {
 if (!grid.size) throw new Error('Karo üretilmedi');
 
 await MeshoptEncoder.ready;
+rmSync(root, { recursive: true, force: true });
 mkdirSync(root, { recursive: true });
 const tiles = Array.from(grid, ([id, { bounds, meshes }]) => {
-  const uri = `${id}.glb`;
+  // GitHub Pages model/gltf-binary'yi sıkıştırırken bazı dosyaları boş gönderiyor; .bin sıkıştırılmıyor.
+  const uri = `${id}.bin`;
   const buildings = meshes.get('buildings');
   if (buildings) buildings.colors = ao.bake(buildings.positions);
   const bytes = glb(meshes);

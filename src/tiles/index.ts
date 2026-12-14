@@ -21,7 +21,12 @@ export async function loadTiles(scene: Scene, seaColor: Color) {
     throw new Error('Geçersiz karo manifesti');
   }
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const tiles = await Promise.all(manifest.tiles.map(tile => loader.loadAsync(new URL(tile.uri, base).href)));
+  const tiles = await Promise.all(manifest.tiles.map(async tile => {
+    const response = await fetch(new URL(tile.uri, base));
+    const data = await response.arrayBuffer();
+    if (!response.ok || data.byteLength < 12) throw new Error(`${tile.uri}: HTTP ${response.status}, ${data.byteLength} bayt`);
+    return loader.parseAsync(data, base.href);
+  }));
   const sea = new MeshBasicMaterial({ name: 'sea' });
   sea.color = seaColor;
   for (const tile of tiles) {
