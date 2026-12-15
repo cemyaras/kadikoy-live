@@ -12,6 +12,12 @@ touches:
   - tests/ui.spec.ts
   - tests/environment.spec.ts
   - reports/a2-ui.md
+  - reports/s2-compile.md
+  - package.json
+  - package-lock.json
+  - public/fonts/**
+  - src/styles/**
+  - ATTRIBUTION.md
 context:
   - AGENTS.md
   - docs/decisions.md
@@ -27,8 +33,20 @@ context:
   - tests/environment.spec.ts
   - compiler/index.ts
 goal: |
-  K16 arayüzünü kur (modüller < 400 satır, yeni bağımlılık yok). Ayrı başlık ya da logo
-  ekleme. Mevcut yükleme kabuğunu (src/ui/shell) koru ya da sadeleştir.
+  K16 arayüzünü kur (modüller < 400 satır). Ayrı başlık ya da logo ekleme. İnsan onayı verildi:
+  lucide-static (yalnızca ikon SVG'leri, dev bağımlılığı) ve DM Sans / Instrument Serif yazı
+  tipleri (public/fonts/, lisans dosyalarıyla; kaynak: /Users/yarasc/Documents/Dev/Vibe With Me/Gemlik/gemlik-live/public/fonts)
+  eklenebilir; ATTRIBUTION.md'ye işlenmeli (kapsam dışı ise nota yaz). Başka bağımlılık yok.
+  Yerleşim ve işlev referansı: Gemlik Live arayüzü (/Users/yarasc/Documents/Dev/Vibe With Me/Gemlik/gemlik-live/index.html,
+  src/style.css). Yalnızca yerleşim/işlev alınır; palet Kadıköy art bible'dan, stil yarı saydamdır,
+  üst şerit/logo/marka başlığı yoktur:
+  - Sol kenar çubuğu (yarı saydam, mobilde "Kontroller" düğmesiyle açılır): yer geçişi, saat kaydırıcısı
+    + gün döngüsü oynat/durdur, hava modları (K9'daki yedi mod), gezinme rehberi, atıf/bilgi düğmesi.
+  - Sahne üstü araçlar: kuzeye yönelt, yakınlaştır/uzaklaştır, görünümü sıfırla.
+  - Köşede mini harita (locator) ve altında hareket ipucu (sürükle/kaydır/sıkıştır).
+  - İnce alt bilgi: yer adı, kapsam metriği, kaynaklar bağlantısı, sürüm damgası.
+  - Canlı/manuel durum göstergesi.
+  Aşağıdaki maddeler bu yerleşime uygulanır. Mevcut yükleme kabuğunu (src/ui/shell) koru ya da sadeleştir.
   - Yerlere hızlı geçiş: İskele meydanı, Rıhtım, Çarşı, Osmanağa, Boğa ve Altıyol, Kuşbakışı.
     Kamera yumuşakça uçsun ve MapControls ile uyumlu kalsın. Liste veri olarak tutulsun; Moda
     gibi alan dışındaki yerler alan genişleyince eklenecek.
@@ -55,5 +73,4 @@ acceptance:
   - npm run test:smoke -- tests/ui.spec.ts tests/environment.spec.ts tests/smoke.spec.ts
   - test -s reports/a2-ui.md
 budget: { max_credits: 200, max_attempts: 3 }
-status: blocked
-notes: "Error: Kapsam dışı: reports/s2-compile.md"
+status: pending
