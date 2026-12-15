@@ -74,3 +74,4 @@ acceptance:
   - test -s reports/a2-ui.md
 budget: { max_credits: 200, max_attempts: 3 }
 status: pending
+notes: ""
