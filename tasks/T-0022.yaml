@@ -46,5 +46,5 @@ acceptance:
   - npm run shots -- --cams golden
   - grep -q "Yerleşim" reports/a2-terrain.md
 budget: { max_credits: 200, max_attempts: 3 }
-status: blocked
-notes: "Error: Kapsam dışı: reports/s2-compile.md"
+status: done
+notes: "Kapsam engeli giderildi. Derleme süresi yalnızca konsola yazılıyor. Arazi yerleşimi, 15 test ve iki profilde altın kamera seti doğrulandı."

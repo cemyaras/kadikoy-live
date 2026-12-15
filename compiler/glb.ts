@@ -50,7 +50,14 @@ export function glb(meshes: Map<Layer, Mesh>): Buffer {
       bufferView: view(indices, 4, 'TRIANGLES'), componentType: 5125,
       count: indices.length, type: 'SCALAR',
     });
-    const attributes: { POSITION: number; COLOR_0?: number } = { POSITION: position };
+    const attributes: { POSITION: number; COLOR_0?: number; _DETAIL?: number } = { POSITION: position };
+    if (mesh.detail.length) {
+      attributes._DETAIL = accessors.length;
+      accessors.push({
+        bufferView: view(new Float32Array(mesh.detail), 4, 'ATTRIBUTES'), componentType: 5126,
+        count: positions.length / 3, type: 'SCALAR',
+      });
+    }
     if (mesh.colors) {
       attributes.COLOR_0 = accessors.length;
       accessors.push({

@@ -83,3 +83,20 @@ export function model(kind: Kind) {
   }
   return mergeGeometries(p.pieces);
 }
+
+// Uzak siluette üç ayrı yaprak kümesi ve gövde. Tepe geometrisi 68 üçgen.
+export function distantTree() {
+  const parts: T.BufferGeometry[] = [];
+  function add(g: T.BufferGeometry, tint: number) {
+    const rgb = new T.Color(tint), n = g.getAttribute('position').count;
+    const colors = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) rgb.toArray(colors, i * 3);
+    g.setAttribute('color', new T.BufferAttribute(colors, 3));
+    parts.push(g.index ? g.toNonIndexed() : g);
+  }
+  add(new T.CylinderGeometry(0.16, 0.32, 4, 4, 1, true).translate(0,2,0), 0x8c7152);
+  for (const [x,y,z,r,tint] of [[-1,4.7,0,2.38,0x59793e],[1,5.1,0.45,2.32,0x739045],[0,6.4,-0.7,2.22,0x86a451]]) {
+    add(new T.IcosahedronGeometry(r,0).translate(x,y,z),tint);
+  }
+  return mergeGeometries(parts);
+}

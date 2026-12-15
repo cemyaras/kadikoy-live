@@ -4,7 +4,10 @@ import type { WallAO } from './ao.js';
 export const colors = {
   land: 0xbdb3a2,
   sea: 0x3d7a80,
-  roads: 0x6f7a80,
+  roads: 0x595e60,
+  paving: 0xc2b29c,
+  walk: 0xd6ccba,
+  paint: 0xefe6ca,
   buildings: 0xd8d4ca,
 };
 export type Layer = keyof typeof colors;
@@ -13,6 +16,7 @@ export type Rings = [number, number][][];
 export class Mesh {
   positions: number[] = [];
   indices: number[] = [];
+  detail: number[] = [];
   colors?: Uint8Array;
   private surface = new Map<string, number>();
 

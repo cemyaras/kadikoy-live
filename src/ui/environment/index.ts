@@ -8,6 +8,7 @@ import fog from 'lucide-static/icons/cloud-fog.svg?raw';
 import live from 'lucide-static/icons/radio.svg?raw';
 import play from 'lucide-static/icons/play.svg?raw';
 import pause from 'lucide-static/icons/pause.svg?raw';
+import clockIcon from 'lucide-static/icons/clock-3.svg?raw';
 import { getDict, onLanguage } from '../../i18n';
 import { modes, type EnvironmentState } from '../../sim/environment';
 import { createLiveWeather, type LiveStatus } from '../../sim/environment/live';
@@ -19,7 +20,7 @@ function addWeather(panel: HTMLElement, state: EnvironmentState) {
   const header = el('div', 'row');
   const title = el('h2');
   title.id = 'weather-title';
-  title.append(text(() => getDict().environment.weather));
+  title.append(icon(partly), text(() => getDict().environment.weather));
   const badge = el('span', 'badge');
   header.append(title, badge);
   const grid = el('div', 'grid weather');
@@ -79,13 +80,24 @@ export function addEnvironmentControls(sidebar: HTMLElement, state: EnvironmentS
   follow.type = 'checkbox';
   const mode = el('span');
   toggle.append(follow, mode);
-  row.append(time, toggle);
+  const heading = el('h2');
+  heading.append(icon(clockIcon), text(() => getDict().environment.time));
+  row.append(heading, toggle);
+  const actions = el('div', 'row');
+  const ticks = el('div', 'ticks');
+  ticks.ariaHidden = 'true';
+  for (const hour of [0, 6, 12, 18, 24]) {
+    const tick = el('span');
+    tick.textContent = String(hour).padStart(2, '0') + ':00';
+    ticks.append(tick);
+  }
   const slider = el('input');
   slider.type = 'range';
   slider.min = '0';
   slider.max = '1439';
   const cycle = el('button', 'cycle');
-  panel.append(row, slider, cycle);
+  actions.append(time, cycle);
+  panel.append(row, slider, ticks, actions);
   const weather = el('section');
   sidebar.append(panel, weather);
   addWeather(weather, state);

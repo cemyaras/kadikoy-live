@@ -2,7 +2,7 @@ import * as T from 'three/webgpu';
 import { attribute, color } from 'three/tsl';
 import { landmarks } from '../../../compiler/landmarks';
 import type { createEnvironment } from '../environment';
-import { Parts } from './parts';
+import { foundation, Parts } from './parts';
 
 const stone = 0xe6dac3, trim = 0xfff4d9, brick = 0xb4553c, lead = 0x6f7a80;
 const gold = 0xe0ac48, glass = 0x29484f, ochre = 0xf2bd4d;
@@ -105,6 +105,13 @@ function church() {
 export function addBazaar(scene: T.Scene, night: ReturnType<typeof createEnvironment>['night']) {
   const material = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.84 });
   material.emissiveNode = color(0xffb25e).mul(attribute('glow', 'float')).mul(night);
-  mosque().place(scene, landmarks.mosque, material);
-  church().place(scene, landmarks.church, material);
+  function place(p: Parts, site: typeof landmarks.mosque, width: number, depth: number) {
+    const { low, high } = foundation(site, width, depth);
+    const floor = high + 0.1;
+    p.frame.identity();
+    p.box(0, (low - floor) / 2, 0, width, floor - low, depth, stone);
+    p.place(scene, site, material, floor);
+  }
+  place(mosque(), landmarks.mosque, 22, 16.6);
+  place(church(), landmarks.church, 18.8, 18);
 }

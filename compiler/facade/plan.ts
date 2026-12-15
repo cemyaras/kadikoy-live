@@ -1,6 +1,6 @@
 import { Box2, ShapeUtils, Vector2, type BufferGeometry } from 'three/webgpu';
 
-interface Footprint {
+export interface Footprint {
   geometry: BufferGeometry;
   vertices: number[];
   ring: Vector2[];
@@ -14,7 +14,7 @@ export interface Front {
   yaw: number;
 }
 
-interface Building {
+export interface Building {
   id: string;
   pieces: Footprint[];
   market: boolean;
@@ -120,20 +120,24 @@ function blocked(ring: Vector2[], center: Vector2, normal: Vector2, half: number
 
 export function planApartments(geometries: BufferGeometry[], onRoad: (p: Vector2) => boolean) {
   const buildings = geometries.flatMap(footprints);
-  const apartments: Building[] = [];
+  const apartments: Building[] = [], blocks: Building[] = [];
   const excluded = { special: 0, height: 0, outside: 0, area: 0, frontage: 0 };
   for (const pieces of joinTiles(buildings)) {
     const { height } = pieces[0];
     const bounds = new Box2().setFromPoints(pieces.flatMap(p => p.ring));
     const roof = bounds.getCenter(new Vector2());
     const { x, y: z } = roof;
+    const levels = Math.round(height / 3.2);
+    const market = levels <= 3;
+    const fronts: Front[] = [];
+    const id = pieces.flatMap(p => p.ring.map(v => `${v.x},${v.y}`)).sort().join(';');
+    const block = { id, height, roof, fronts, pieces, market, detail: false, equipment: false };
+    blocks.push(block);
     // İskeleler, Çarşı'daki bağımsız simge adayları ve Boğa çevresi (yerel metre).
     if ((x < -215 && z < 90) || [[-55, 52], [-72, 123], [32, 45], [71, 45], [294, 66]]
       .some(([a, b]) => bounds.distanceToPoint(new Vector2(a, b)) < 4)) {
       excluded.special++; continue;
     }
-    const levels = Math.round(height / 3.2);
-    const market = levels <= 3;
     const bazaar = x > -195 && x < 90 && z > x * 0.18 - 4 && z < 235;
     if (levels < 2 || levels > 10) { excluded.height++; continue; }
     if (market && !bazaar) { excluded.outside++; continue; }
@@ -141,7 +145,6 @@ export function planApartments(geometries: BufferGeometry[], onRoad: (p: Vector2
     if (area < (market ? 20 : 45) || area > 650) { excluded.area++; continue; }
     const vicinity = bounds.clone().expandByScalar(10);
     const neighbors = buildings.filter(other => vicinity.intersectsBox(other.bounds));
-    const fronts: Front[] = [];
     for (const { ring } of pieces) for (let i = 0; i < ring.length; i++) {
       const a = ring[i], b = ring[(i + 1) % ring.length];
       const width = a.distanceTo(b);
@@ -159,12 +162,10 @@ export function planApartments(geometries: BufferGeometry[], onRoad: (p: Vector2
       }
     }
     if (!fronts.length) { excluded.frontage++; continue; }
-    // S2 katmanında OSM kimliği yok; başlangıç köşesinden bağımsız yerel özellik kimliği.
-    const id = pieces.flatMap(p => p.ring.map(v => `${v.x},${v.y}`)).sort().join(';');
     const detail = bazaar || (x < -105 && z > -190 && z < 90) ||
       (x >= -150 && x < 345 && Math.abs(z - (0.18 * x + 13)) < 48);
     const equipment = !market && pieces.some(p => roofFits(p, roof));
-    apartments.push({ id, height, roof, fronts, pieces, market, detail, equipment });
+    apartments.push(Object.assign(block, { detail, equipment }));
   }
-  return { apartments, excluded };
+  return { apartments, excluded, blocks };
 }

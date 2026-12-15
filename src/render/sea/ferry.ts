@@ -5,18 +5,12 @@ import type { createEnvironment } from '../environment';
 import { Parts } from '../landmarks/parts';
 import { ferryBerth } from '../landmarks/piers';
 
-export const period = 120;
-const { position, direction } = ferryBerth;
-const offshore = new T.Vector3(direction.z, 0, -direction.x);
+import { sailing } from '../../sim/ferry';
 
-// Çift uçlu vapur: 48 sn yaklaşma, 24 sn bekleme, 48 sn açılma.
-// Tam saatte yaklaşmanın son 22 saniyesi kalır.
+export { period } from '../../sim/ferry';
+const { direction } = ferryBerth;
 export function ferryPosition(seconds: number, target = new T.Vector3()) {
-  const phase = T.MathUtils.euclideanModulo(seconds + 26, period);
-  const travel = Math.min(phase, period - phase, 48);
-  const t = (1 + Math.cos(Math.PI * travel / 48)) / 2;
-  return target.copy(position).addScaledVector(direction, 68 * t)
-    .addScaledVector(offshore, 12 * T.MathUtils.smoothstep(t, 0, 1));
+  return sailing(seconds, 0, target).position;
 }
 
 const white = 0xfff9e9, navy = 0x192b38, glass = 0x244956, wood = 0xaa6235;
@@ -100,9 +94,13 @@ export function createFerry(night: ReturnType<typeof createEnvironment>['night']
   p.box(0, 8.1, 0, 6, 1.2, 9, white);
   p.add(new T.CylinderGeometry(1.55, 1.85, 5.7, 24), 0, 11.5, 0, 0xf0c02e, 0.2);
   p.add(new T.CylinderGeometry(1.6, 1.65, 1.55, 24), 0, 14.98, 0, 0x101419);
+  for (const side of [-1, 1]) {
+    p.add(new T.SphereGeometry(0.24, 8, 5), side * 4.55, 9.9, 14, side > 0 ? 0x23ed8a : 0xff3c27, 3);
+  }
   const material = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.75 });
   const windows = color(0xffb25e).mul(attribute('glow', 'float'));
-  material.emissiveNode = windows.add(attribute('color', 'vec3').mul(0.12)).mul(night);
+  const marker = attribute('glow', 'float').greaterThan(2.5);
+  material.emissiveNode = marker.select(attribute('color', 'vec3').mul(3), windows).add(attribute('color', 'vec3').mul(0.12)).mul(night);
   const ferry = new T.Mesh(mergeGeometries(p.pieces), material);
   ferry.name = 'ferry';
   ferry.rotation.y = Math.atan2(direction.x, direction.z);

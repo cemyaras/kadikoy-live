@@ -1,9 +1,15 @@
 /// <reference types="vite/client" />
 import { test, expect } from '@playwright/test';
-import { BufferGeometry, Float32BufferAttribute, type Mesh } from 'three/webgpu';
+import * as T from 'three/webgpu';
+import { uniform } from 'three/tsl';
+import { bullSite, landmarks } from '../compiler/landmarks';
+import { addBazaar } from '../src/render/landmarks/bazaar';
+import { addBull } from '../src/render/landmarks/bull';
+import { addPiers } from '../src/render/landmarks/piers';
+import { addStreet } from '../src/render/street';
 import { WallAO } from '../compiler/ao';
 import { Mesh as TileMesh } from '../compiler/mesh';
-import { loadTerrain, type Terrain } from '../src/terrain';
+import { heightAt, loadTerrain, type Terrain } from '../src/terrain';
 import { fitBuildings, type Part } from '../src/tiles/buildings';
 import type {} from '../src/debug/kl';
 
@@ -17,8 +23,8 @@ test('iki karodaki tek binanın iç çukuru ve alan ağırlıklı çatı kotu or
   const pieces = [-10, 0].map(x => {
     const mesh = new TileMesh();
     mesh.add([[[x, 0], [x + 10, 0], [x + 10, 10], [x, 10], [x, 0]]], 12, new WallAO(250));
-    const geometry = new BufferGeometry().setIndex(mesh.indices)
-      .setAttribute('position', new Float32BufferAttribute(mesh.positions, 3));
+    const geometry = new T.BufferGeometry().setIndex(mesh.indices)
+      .setAttribute('position', new T.Float32BufferAttribute(mesh.positions, 3));
     const parts: Part[] = [[1, mesh.positions.length / 3, mesh.indices.length]];
     return { geometry, parts };
   });
@@ -57,6 +63,96 @@ test('manifest ızgarası, bilineer kot ve Rıhtım–Altıyol profili', async (
   expect(result.bull).toBeGreaterThan(result.quay);
 });
 
+async function slope() {
+  const field = Buffer.alloc(16);
+  [1, 21, 3, 23].forEach((h, i) => field.writeFloatLE(h, i * 4));
+  await loadTerrain(new URL('http://localhost/'), {
+    uri: `data:application/octet-stream;base64,${field.toString('base64')}`,
+    width: 2, height: 2, cell: 800, x0: -400, z0: 400, min: 1, max: 23, format: 'float32-le', license: 'test',
+  });
+}
+
+test('sokak örnekleri düşey, lamba lekesi ve temas gölgeleri eğimi izler', async () => {
+  await slope();
+  const scene = new T.Scene(), camera = new T.Camera();
+  camera.position.set(-160, 12, -110);
+  scene.add(new T.Mesh(new T.PlaneGeometry(12, 110).rotateX(-Math.PI / 2).translate(-160, 0, -110),
+    new T.MeshStandardMaterial({ name: 'roads' })));
+  const update = addStreet(scene, camera, 1, uniform(1));
+  const kinds = new Set<string>();
+  let patches = 0;
+  for (const mesh of scene.children) {
+    if (!mesh.visible || !(mesh instanceof T.Mesh)) continue;
+    if (mesh instanceof T.InstancedMesh) {
+      kinds.add(mesh.name);
+      for (let i = 0; i < mesh.count; i++) {
+        const matrix = new T.Matrix4();
+        mesh.getMatrixAt(i, matrix);
+        const { x, y, z } = new T.Vector3().setFromMatrixPosition(matrix);
+        expect(Math.abs(y - heightAt(x, z))).toBeLessThanOrEqual(0.1);
+        expect(new T.Vector3().setFromMatrixColumn(matrix, 1).normalize().y).toBeCloseTo(1);
+      }
+    } else if (mesh.material.transparent) {
+      patches++;
+      const p = mesh.geometry.getAttribute('position');
+      let error = 0;
+      for (let i = 0; i < p.count; i++) {
+        error = Math.max(error, Math.abs(p.getY(i) - heightAt(p.getX(i), p.getZ(i))));
+      }
+      expect(error).toBeLessThanOrEqual(0.1);
+    }
+  }
+  expect(kinds.has('lamp')).toBe(true);
+  expect(kinds.has('plane') || kinds.has('linden')).toBe(true);
+  expect(kinds.has('stop')).toBe(true);
+  expect(patches).toBe(2);
+  camera.position.y = 500;
+  update();
+  const far = scene.children.filter(o => o.visible);
+  expect(far.filter(o => o.name !== 'tree-canopy')).toHaveLength(1);
+  expect(far.find(o => o.name === 'tree-canopy')).toBeDefined();
+});
+
+test('temeller eğimi kapatır, iskeleler sıfırda ve bağlantılar karada biter', async () => {
+  await slope();
+  const scene = new T.Scene();
+  addBazaar(scene, uniform(1));
+  addBull(scene);
+  addPiers(scene, uniform(1));
+  scene.updateMatrixWorld();
+  for (const site of [landmarks.mosque, landmarks.church, bullSite]) {
+    const mesh = scene.getObjectByName(site.id) as T.Mesh;
+    const disk = mesh.children[0];
+    const top = mesh.position.y + (disk?.position.y ?? 0);
+    const bottom = new T.Box3().setFromObject(mesh).min.y;
+    const p = mesh.geometry.getAttribute('position');
+    let low = Infinity, high = -Infinity;
+    for (let i = 0; i < p.count; i++) {
+      const v = new T.Vector3().fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld);
+      if (Math.abs(v.y - bottom) > 0.001) continue;
+      const h = heightAt(v.x, v.z);
+      low = Math.min(low, h);
+      high = Math.max(high, h);
+    }
+    expect(low - bottom).toBeCloseTo(0.04, 2);
+    expect(top - high).toBeCloseTo(site === bullSite ? 0.17 : 0.1, 2);
+    if (site === bullSite) expect(disk.position.y).toBeCloseTo(0.17);
+  }
+  for (const [site, end] of [[landmarks.historicPier, -18.9], [landmarks.modernPier, -54]] as const) {
+    const mesh = scene.getObjectByName(site.id) as T.Mesh;
+    expect(mesh.position.y).toBe(0);
+    const p = mesh.geometry.getAttribute('position');
+    let samples = 0;
+    for (let i = 0; i < p.count; i++) {
+      if (Math.abs(p.getZ(i) - end) > 0.001 || p.getY(i) < 0) continue;
+      const v = new T.Vector3().fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld);
+      expect(Math.abs(v.y - heightAt(v.x, v.z))).toBeLessThanOrEqual(0.1);
+      samples++;
+    }
+    expect(samples).toBeGreaterThan(2);
+  }
+});
+
 test('kıyı denizle birleşir, yollar ve bina kesitleri araziye oturur', async ({ page }) => {
   await page.goto('/?webgl=1');
   await page.waitForFunction(() => window.__kl?.ready);
@@ -64,9 +160,9 @@ test('kıyı denizle birleşir, yollar ve bina kesitleri araziye oturur', async 
     const { loadTiles }: typeof import('../src/tiles') = await import(tiles);
     const { heightAt, surfaceAt }: typeof import('../src/terrain') = await import(terrain);
     const { group, fitTerrain } = await loadTiles();
-    const layers: Mesh[] = [];
+    const layers: T.Mesh[] = [];
     group.traverse(object => {
-      if ('isMesh' in object) layers.push(object as Mesh);
+      if ('isMesh' in object) layers.push(object as T.Mesh);
     });
     const original = layers.map(mesh => mesh.geometry.getAttribute('position').clone());
     fitTerrain();
@@ -121,4 +217,15 @@ test('kıyı denizle birleşir, yollar ve bina kesitleri araziye oturur', async 
   expect(result.longest).toBeGreaterThan(0);
   expect(result.longest).toBeLessThanOrEqual(5.0001);
   expect(result.roadError).toBeLessThan(0.00001);
+});
+
+test.describe('mobil sabit kamera', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+  test('tuval ekranı taşırmaz ve mobil piksel bütçesine uyar', async ({page}) => {
+    await page.goto('/?webgl=1&cam=0,1060,0,0,0,0,76');
+    await page.waitForFunction(() => window.__kl?.ready);
+    const canvas = page.locator('canvas');
+    expect(await canvas.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+    await expect(canvas).toHaveAttribute('width', '585');
+  });
 });

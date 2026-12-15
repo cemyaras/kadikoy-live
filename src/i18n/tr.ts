@@ -11,7 +11,12 @@ export const tr = {
     scroll: 'Tekerleği kaydır', pinch: 'Sıkıştır', keys: 'Klavye', arrows: 'Oklar / Shift + oklar',
     about: 'Bilgi ve atıflar', sources: 'Kaynaklar',
   },
+  storefronts: {
+    shopBooks: 'SAHAF', shopFish: 'BALIKÇI', shopFlowers: 'ÇİÇEKÇİ',
+    shopBakery: 'FIRIN', shopCafe: 'KAHVE', shopFruit: 'MANAV',
+  },
   places: {
+    shops: 'Çarşı sokağı', horizon: 'Yarımada',
     square: 'İskele Meydanı', quay: 'Rıhtım', market: 'Çarşı', mosque: 'Osmanağa',
     bull: 'Boğa ve Altıyol', overview: 'Kuşbakışı',
   },

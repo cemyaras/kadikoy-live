@@ -1,19 +1,30 @@
-import { MathUtils, Spherical, Vector3 } from 'three/webgpu';
-import type { MapControls } from 'three/addons/controls/MapControls.js';
 import north from 'lucide-static/icons/navigation-2.svg?raw';
 import plus from 'lucide-static/icons/plus.svg?raw';
 import minus from 'lucide-static/icons/minus.svg?raw';
 import reset from 'lucide-static/icons/scan.svg?raw';
+import sunset from 'lucide-static/icons/sunset.svg?raw';
+import basket from 'lucide-static/icons/shopping-basket.svg?raw';
+import ship from 'lucide-static/icons/ship.svg?raw';
+import anchor from 'lucide-static/icons/anchor.svg?raw';
+import store from 'lucide-static/icons/store.svg?raw';
+import landmark from 'lucide-static/icons/landmark.svg?raw';
+import signpost from 'lucide-static/icons/signpost.svg?raw';
+import map from 'lucide-static/icons/map.svg?raw';
+import { MathUtils, Spherical, Vector3 } from 'three/webgpu';
+import type { MapControls } from 'three/addons/controls/MapControls.js';
 import { bullSite, landmarks } from '../../compiler/landmarks';
 import { getDict } from '../i18n';
-import { action, el, label, text } from './dom';
+import { action, el, icon, label, text } from './dom';
 
+const symbols = { horizon: sunset, shops: basket, square: ship, quay: anchor, market: store, mosque: landmark, bull: signpost, overview: map };
 const places = [
   { name: 'square', x: -286, z: -32, offset: [-82, 102, 54] },
   { name: 'quay', x: -188, z: -187, offset: [-106, 140, 90] },
   { name: 'market', x: -86, z: 94, offset: [-35, 104, 48] },
   { name: 'mosque', ...landmarks.mosque, offset: [-48, 97, 62] },
   { name: 'bull', ...bullSite, offset: [-45, 84, 42] },
+  { name: 'shops', x: -85, z: 84, offset: [-30, 3, 45] },
+  { name: 'horizon', x: -340, z: -141, offset: [157, 22, -18] },
   { name: 'overview', x: 0, z: 0, offset: [0, 1120, 255] },
 ] as const;
 
@@ -21,6 +32,7 @@ export function navigation(controls: MapControls, grid: HTMLElement, close: () =
   const { object: camera, target } = controls;
   const current = () => new Spherical().setFromVector3(camera.position.clone().sub(target));
   const home = current();
+  const center = target.clone();
   const buttons: HTMLButtonElement[] = [];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let animate: ((now: number) => void) | undefined;
@@ -53,7 +65,7 @@ export function navigation(controls: MapControls, grid: HTMLElement, close: () =
   for (const [i, place] of places.entries()) {
     const button = el('button');
     button.ariaPressed = 'false';
-    button.append(text(() => getDict().places[place.name]));
+    button.append(icon(symbols[place.name]), text(() => getDict().places[place.name]));
     button.onclick = () => {
       select(i);
       fly(place.x, place.z, new Spherical().setFromVector3(new Vector3(...place.offset)));
@@ -68,6 +80,12 @@ export function navigation(controls: MapControls, grid: HTMLElement, close: () =
   const farther = action(minus, 'farther');
   const restore = action(reset, 'reset');
   tools.append(orient, closer, farther, restore);
+  const compass = orient.querySelector('i')!;
+  function rotateCompass() {
+    compass.style.transform = `rotate(${controls.getAzimuthalAngle()}rad)`;
+  }
+  controls.addEventListener('change', rotateCompass);
+  rotateCompass();
   function zoom(factor: number) {
     const view = current();
     view.radius = MathUtils.clamp(view.radius * factor, controls.minDistance, controls.maxDistance);
@@ -80,7 +98,7 @@ export function navigation(controls: MapControls, grid: HTMLElement, close: () =
     view.theta = 0;
     fly(target.x, target.z, view, 500);
   };
-  restore.onclick = () => { select(); fly(0, 0, home); };
+  restore.onclick = () => { select(); fly(center.x, center.z, home); };
   return {
     tools,
     update(now: number) {

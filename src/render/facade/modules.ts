@@ -1,10 +1,11 @@
 import * as T from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+import { display, fabrics, type Store } from './shops';
+
 const cream = 0xe6dac3, stone = 0xbdb3a2, slate = 0x6f7a80, white = 0xf4f1e6;
 const sea = 0x3d7a80, green = 0x2e5c45, tile = 0xb4553c, ochre = 0xd6a35c;
-export const plaster = [cream, stone, ochre];
-export const stucco = [cream, 0xeac58b, 0xdec4ad];
+
 
 // Bir aks 3,6 × 3,2 m. +Z sokağa bakar. Düşey renk geçişleri ve çıkma
 // altlarındaki gölgeler modül kurulurken lineer uzayda köşelere işlenir.
@@ -56,6 +57,10 @@ function windowAxis(distant: boolean, glow: number, market = false) {
       p.panel(x, 1.6, 0.09, 1.24, 2.24, cream);
       p.panel(x, 1.6, 0.14, 1, 2, sea, 0.2, 0.8, glow);
       if (!distant) {
+        for (const sign of [-1, 1]) {
+          p.panel(x + sign * 0.61, 1.6, 0.18, 0.19, 2.1, 0x704638);
+          for (let y = 0.7; y < 2.6; y += 0.2) p.panel(x + sign * 0.61, y, 0.19, 0.19, 0.045, 0x472f24);
+        }
         p.panel(x, 2.05, 0.16, 1, 0.07, green);
         p.box(x, 0.49, 0.15, 1.33, 0.13, 0.3, white);
       }
@@ -102,8 +107,11 @@ function balcony(solid: boolean, distant: boolean) {
   return p.finish();
 }
 
-function shop(fabric: number, striped: boolean, distant: boolean) {
+function shop(kind: Store, distant: boolean) {
+  const fabric = fabrics[kind];
+  const striped = ['shopFruit','shopFish','shopBakery'].includes(kind);
   const p = new Parts();
+  p.box(0, -0.25, 0.06, 3.6, 0.5, 0.14, slate);
   p.panel(0, 1.6, 0.035, 3.6, 3.2, stone, 0.48, 0.9);
   if (distant) {
     p.panel(0, 1.32, 0.15, 3.14, 2.4, sea, 0.42, 0.12, 2);
@@ -115,7 +123,8 @@ function shop(fabric: number, striped: boolean, distant: boolean) {
   p.box(-1.04, 0.13, 0.22, 1.15, 0.16, 0.37, stone);
   p.box(-0.52, 1.31, 0.18, 0.09, 2.48, 0.08, cream, 0.74);
   p.box(-0.71, 1.14, 0.21, 0.05, 0.47, 0.08, white);
-  const drop = striped ? 0.56 : 2.22;
+  display(p,kind);
+  const drop = kind === 'shopFlowers' ? 0.32 : 0.52;
   p.panel(0.54, 2.47 - drop / 2, 0.18, 2.04, drop, slate, 0.82, 0.38);
   for (let y = 2.43; y > 2.47 - drop; y -= 0.14) {
     p.panel(0.54, y, 0.19, 2.04, 0.024, slate, 0.28);
@@ -123,6 +132,13 @@ function shop(fabric: number, striped: boolean, distant: boolean) {
   p.box(0.54, 2.47 - drop, 0.2, 2.05, 0.07, 0.08, slate, 0.33);
   p.box(0, 2.92, 0.15, 3.5, 0.5, 0.3, fabric, 0.74);
   p.box(0, 3.19, 0.2, 3.6, 0.08, 0.4, cream);
+  // Sokağa dik, iki yandan okunan küçük emaye tabela.
+  p.box(1.52, 3.02, 0.84, 0.06, 0.07, 1.35, 0x39413e);
+  p.box(1.52, 2.81, 1.12, 0.065, 0.43, 0.62, fabric);
+  for (const side of [-1,1]) {
+    const disc = new T.CircleGeometry(0.14,12).rotateY(side * Math.PI/2);
+    p.add(disc.translate(1.52 + side*0.04, 2.81, 1.12), cream, 1, 1, 0.45);
+  }
   const stripes = striped ? 11 : 1;
   for (let i = 0; i < stripes; i++) {
     const color = i % 2 ? cream : fabric;
@@ -163,11 +179,27 @@ export function modules(distant: boolean) {
   const eave = new Parts();
   eave.add(new T.BoxGeometry(3.6, 0.15, 0.86).rotateX(0.49).translate(0, 3.08, 0.32), tile, 0.61, 1);
   if (!distant) eave.box(0, 2.85, 0.71, 3.6, 0.11, 0.12, stone);
+  const iron = new Parts(), bay = new Parts(), cooler = new Parts(), loggia = new Parts();
+  iron.box(0, 0.08, 0.58, 3.42, 0.16, 1.16, cream);
+  iron.panel(0, 1.1, 1.16, 3.42, 0.1, 0x293e40);
+  for (let i = -6; i <= 6; i += distant ? 3 : 1) iron.panel(i * 0.27, 0.6, 1.16, 0.05, 1, 0x293e40);
+  bay.box(0, 1.52, 0.53, 2.88, 2.7, 1.04, cream);
+  bay.panel(0, 1.65, 1.07, 2.62, 1.82, sea, 0.18, 0.78);
+  for (const x of [-0.64, 0.64]) bay.panel(x, 1.65, 1.1, 0.085, 1.85, white);
+  loggia.panel(0, 1.55, 0.31, 3.32, 2.96, 0x344345);
+  loggia.panel(0, 1.64, 0.33, 2, 2.46, sea, 0.7, 0.28);
+  for (const x of [-1.63, 1.63]) loggia.box(x, 1.6, 0.55, 0.28, 3.2, 1.1, cream);
+  loggia.box(0, 0.45, 1, 3.38, 0.9, 0.2, stone);
+  loggia.box(0, 3.1, 0.58, 3.45, 0.2, 1.16, cream);
+  cooler.box(0.94, 0.43, 0.37, 0.84, 0.54, 0.51, white);
+  if (!distant) cooler.add(new T.CircleGeometry(0.21, 10).translate(0.86, 0.43, 0.64), slate);
   return {
+    bay: bay.finish(), iron: iron.finish(), cooler: cooler.finish(), loggia: loggia.finish(),
     wall: wall(distant), window: windowAxis(distant, 0), lit: windowAxis(distant, 1), corner: corner(distant),
     historic: windowAxis(distant, 0, true), historicLit: windowAxis(distant, 1, true), eave: eave.finish(),
-    shopRed: shop(tile, true, distant), shopGreen: shop(green, false, distant),
-    shopGold: shop(ochre, true, distant),
+    shopBooks: shop('shopBooks',distant), shopBakery: shop('shopBakery',distant),
+    shopFruit: shop('shopFruit',distant), shopCafe: shop('shopCafe',distant),
+    shopFlowers: shop('shopFlowers',distant), shopFish: shop('shopFish',distant),
     solid: balcony(true, distant), glass: balcony(false, distant),
   };
 }

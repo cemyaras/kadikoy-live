@@ -50,3 +50,43 @@ zeminin alçalması okunuyor. Mobilde sağ kol büyük ölçüde kadraj dışın
 eğim daha belirsiz. Boğa ve mozaik görünmüyor, yüksek kotlarda cepheler
 çıplak, Çarşı'da bazı balkonlar zemin seviyesinde. Cephe, sokak eşyası,
 simge ve iskele kotları T-0022'ye, ayrıntılı rıhtım duvarı T-0028'e kaldı.
+
+## Yerleşim
+
+T-0022'de kameralar değişmedi. K3 kat sayısı düz karodan, taban ve çatı
+`fitTerrain` sonrasındaki aynı bina kesitinden okunuyor. 806 apartman ve 71
+tarihi Çarşı yapısında köşe profilleri tabandan çatıya uzanıyor. L0/L1
+vitrinleri her aksın orta noktasındaki `heightAt` kotunda başlıyor; alçak
+tarafta taş etek var. İlk döşeme en yüksek vitrine en az 2,5 m bırakıyor.
+Üst katlar ve L2 pencere deseni bu döşemeyle çatı arasını eşit bölüyor.
+Depo ve çanaklar doğrudan çatı kotunda.
+
+Durak, simit tezgâhı, kedi evi, baba, çınar, ıhlamur ve lamba merkezleri
+zeminde; düşey eksen korunuyor. Temas gölgeleri ve gece ışık lekeleri
+çizilen yüzeyi (`surfaceAt`) sırasıyla 1,8 ve 8 cm yukarıdan izliyor.
+İki iskele ve vapur için referans 0 m; yalnız kara bağlantıları eğimli.
+
+**Toleranslar:** Eğimli test alanında sokak nesnesi ve vitrin merkezleri
+ile bağlantıların kara ucunda `heightAt` farkı en çok 10 cm (rampa payı
+8 cm). Geniş tabanlarda merkez yerine döndürülmüş ayak izinin uç kotları
+esas: temel altı en düşük örneğin 4 cm altında; Osmanağa Camii ve Aya Efimia
+döşemeleri en yüksek örneğin 10 cm, mozaik 17 cm üstünde. Boğa'nın kaide
+üstü mozaikten 17 cm daha yüksek. Temel altı ve üstü için test hassasiyeti
+0,5 cm; alçak yandaki görünür yükseklik eğim farkı kadar artıyor.
+
+**Altın çekimler (WebGL2):** Masaüstünde Altıyol'da Boğa, kaide ve mozaik
+birlikte görünüyor; arkada hâlâ çıplak yan duvarlar var. Çarşı'da balkonlar
+vitrinlerin üstünde, yokuşta tente altı yükseklikleri değişiyor. Mobilde
+Boğa kadraja sığıyor ama mozaik kenarları ve Çarşı'nın yakın vitrinleri
+kırpılıyor. Her iki profilde de yağmurda modern iskelenin rampası çevre
+döşemesinden zor ayrılıyor. Gece mobil Rıhtım'da vapur belirgin, tarihi
+iskele kadraj dışında. Sabit uzak çekimlerden cami ve kilise temellerinin
+teması seçilemiyor; bunlar geometri testinde denetlendi.
+
+### 15 Aralık doğrulaması
+
+T-0022 çalışma ağacındaki arazi kodu, arayüzün yeni kamera ve boyutlandırma koduyla birleştirildi. Süre bilgisi yalnızca komut çıktısına yazılıyor. Aynı girdiyle iki ardışık derleme `reports/s2-compile.md` için aynı sonucu verdi. Bu sayede yalnızca süre değiştiği için kapsam denetimi durmuyor. T-0027–29 kapsamında yeni yüzeyler ve çatı bilgisi eklendiğinden rapordaki gerçek geometri değişikliği korunuyor.
+
+T-0022'nin 15 arazi, cephe ve vapur testi geçti. Yukarıdaki ilk çekimler arazi yerleşimini tek başına değerlendiriyor. Yeni çatı, zemin ve ağaçlar dahil nihai kareler [ışık raporunda](a2-grade.md).
+
+**Mobil kadraj düzeltmesi.** 390 × 844 ekranda ilk tuval boyutu yerleşimi 600 piksele genişletebiliyordu. Sabit kamera artık çizimden önce gerçek ekran genişliğini alıyor. Dokunmatik profilde piksel oranı en fazla 1,5. Son çekimlerde mobil Altıyol'da Boğa ve kaidesi, Rıhtım'da vapurun iki ucu görünüyor. Kamera açıları değişmedi.

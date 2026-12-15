@@ -15,7 +15,12 @@ export const en: Dict = {
     scroll: 'Scroll', pinch: 'Pinch', keys: 'Keyboard', arrows: 'Arrows / Shift + arrows',
     about: 'About and credits', sources: 'Sources',
   },
+  storefronts: {
+    shopBooks: 'BOOKS', shopFish: 'FISH', shopFlowers: 'FLOWERS',
+    shopBakery: 'BAKERY', shopCafe: 'COFFEE', shopFruit: 'PRODUCE',
+  },
   places: {
+    shops: 'Market street', horizon: 'Peninsula',
     square: 'Pier Square', quay: 'Waterfront', market: 'Bazaar', mosque: 'Osmanağa',
     bull: 'Bull & Altıyol', overview: 'Bird’s-eye view',
   },

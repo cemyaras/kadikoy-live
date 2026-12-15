@@ -2,7 +2,7 @@ import * as T from 'three/webgpu';
 import { attribute, color } from 'three/tsl';
 import { landmarks } from '../../../compiler/landmarks';
 import type { createEnvironment } from '../environment';
-import { Parts } from './parts';
+import { localHeight, Parts } from './parts';
 
 const { historicPier, modernPier } = landmarks;
 const white = 0xfff9e9, stone = 0xbdb3a2, cream = 0xe6dac3, slate = 0x6f7a80;
@@ -98,6 +98,19 @@ function modern() {
   p.box(0, 7.34, 0, 18.8, 0.12, 82.4, stone);
   p.box(0, 8.15, -6, 9, 1.55, 42, slate);
   p.box(0, 9, -6, 10, 0.34, 43, cream);
+  // Boydan boya çatı feneri, derzler ve rıhtıma bakan saçak.
+  for (let i = -4; i <= 4; i++) {
+    p.box(0, 9.22, -6 + i*4.6, 6.25, 0.14, 4.25, 0x69888d, 0.08);
+    p.box(0, 9.33, -6 + i*4.6, 0.19, 0.13, 4.42, cream);
+  }
+  for (const x of [-7,7]) {
+    p.box(x, 7.45, 0, 0.22, 0.14, 81, white);
+    for (const z of [-36,-18,0,18,36]) {
+      p.box(x, 7.5, z, 3.6, 0.15, 0.18, cream);
+      p.box(x, 4.88, z, 0.38, 0.18, 0.38, white, 1.1);
+    }
+  }
+  p.box(0, 4.35, -42, 17, 0.32, 4.2, cream);
   for (let i = -4; i <= 4; i++) p.box(0, 8.1, -6 + i * 5, 9.4, 1.5, 0.28, cream);
   for (const side of [-1, 1]) {
     p.frame.makeRotationY(side * halfPi);
@@ -124,9 +137,24 @@ function modern() {
   return p;
 }
 
+function approach(p: Parts, site: typeof historicPier, edge: number, deck: number) {
+  const ramp = new T.BoxGeometry(12, 1, 10, 12, 1, 10);
+  const pos = ramp.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = edge + pos.getZ(i) - 5;
+    const ground = localHeight(site, x, z);
+    const top = T.MathUtils.lerp(deck, ground + 0.08, (edge - z) / 10);
+    pos.setXYZ(i, x, pos.getY(i) > 0 ? Math.max(top, ground + 0.08) : -0.1, z);
+  }
+  ramp.computeVertexNormals();
+  p.frame.identity();
+  p.add(ramp, 0, 0, 0, stone);
+  return p;
+}
+
 export function addPiers(scene: T.Scene, night: ReturnType<typeof createEnvironment>['night']) {
   const material = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.8 });
   material.emissiveNode = color(0xffb25e).mul(attribute('glow', 'float')).mul(night);
-  historic().place(scene, historicPier, material);
-  modern().place(scene, modernPier, material);
+  approach(historic(), historicPier, -8.9, 0.66).place(scene, historicPier, material, 0);
+  approach(modern(), modernPier, -44, 0.76).place(scene, modernPier, material, 0);
 }

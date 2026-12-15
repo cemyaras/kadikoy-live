@@ -32,7 +32,9 @@ test.describe('masaüstü', () => {
 
   test('yer geçişi kamerayı hedefe götürür, elle hareket seçimi bırakır', async ({ page }) => {
     await page.goto('/?webgl=1&debug=1');
-    const market = page.getByRole('button', { name: 'Çarşı' });
+    const market = page.getByRole('button', { name: 'Çarşı', exact: true });
+    await expect(market).toBeVisible();
+    const home = await view(page);
     await market.click();
     await expect(market).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(async () => {
@@ -47,6 +49,10 @@ test.describe('masaüstü', () => {
     await expect.poll(async () => (await view(page)).radius).toBeLessThan(closer * 0.8);
     await page.getByRole('button', { name: 'Görünümü sıfırla' }).click();
     await expect(page.getByRole('button', { name: 'Kuşbakışı' })).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(async () => {
+      const { x, z, radius } = await view(page);
+      return Math.hypot(x - home.x, z - home.z, radius - home.radius);
+    }).toBeLessThan(1);
   });
 
   test('mini harita tıklaması oraya gider, kamera konumunu gösterir', async ({ page }) => {
@@ -81,7 +87,12 @@ test.describe('masaüstü', () => {
 
   test('ekran görüntüsü', async ({ page }) => {
     await page.goto('/?webgl=1&t=17.5');
-    await page.waitForFunction(() => document.querySelector('.loading') === null);
+    await page.waitForFunction(() => window.__kl?.ready);
+    await expect(page.locator('.loading')).toHaveCount(0);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const stage = (await page.locator('canvas').boundingBox())!;
+    const panel = (await page.locator('#sidebar').boundingBox())!;
+    expect(stage.x).toBeGreaterThanOrEqual(panel.x + panel.width);
     await page.screenshot({ path: 'reports/shots/ui-desktop.png' });
   });
 });
@@ -96,7 +107,9 @@ test.describe('mobil 390 × 844', () => {
 
   test('taşma ve üst üste binme yok; kontroller menüyle açılır', async ({ page }) => {
     await page.goto('/?webgl=1');
-    await page.waitForFunction(() => document.querySelector('.loading') === null);
+    await page.waitForFunction(() => window.__kl?.ready);
+    await expect(page.locator('.loading')).toHaveCount(0);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
     const menu = page.getByRole('button', { name: 'Kontroller' });
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#sidebar')).toBeHidden();
@@ -112,9 +125,12 @@ test.describe('mobil 390 × 844', () => {
         expect(apart, `${a.s} ve ${b.s}`).toBe(true);
       }
     }
+    await page.screenshot({ path: 'reports/shots/ui-mobile-scene.png' });
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#sidebar')).toBeVisible();
+    await expect(page.locator('.tools')).toBeHidden();
+    await expect(page.locator('.locator')).toBeHidden();
     const [sidebar, footer] = await boxes(page, ['#sidebar', 'footer']);
     expect(sidebar.x).toBeGreaterThanOrEqual(0);
     expect(sidebar.x + sidebar.w).toBeLessThanOrEqual(390);
@@ -124,4 +140,20 @@ test.describe('mobil 390 × 844', () => {
     await page.getByRole('button', { name: 'Rıhtım' }).tap();
     await expect(page.locator('#sidebar')).toBeHidden();
   });
+});
+
+test('Yarımada ve Çarşı sokağı kamera düğmeleri', async ({page}) => {
+  await page.goto('/?webgl=1&lang=tr&seed=1&t=17.8&debug=1');
+  await page.waitForFunction(() => window.__kl?.ready);
+  for (const [name,x,z,file] of [
+    ['Yarımada',-340,-141,'peninsula'],
+    ['Çarşı sokağı',-85,84,'market-street'],
+  ] as const) {
+    await page.getByRole('button',{name,exact:true}).click();
+    await expect.poll(async () => {
+      const camera = await view(page);
+      return Math.hypot(camera.x-x,camera.z-z);
+    }).toBeLessThan(0.1);
+    await page.screenshot({path:'reports/shots/'+file+'.png', style:'#debug-panel{display:none}'});
+  }
 });

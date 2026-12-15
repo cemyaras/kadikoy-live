@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu';
 import { bullSite } from '../../../compiler/landmarks';
-import { Parts } from './parts';
+import { foundation, Parts } from './parts';
 
 const bronze = 0x95633f, dark = 0x503e31, polish = 0xc28a50, patina = 0x52695b;
 type Point = [number, number, number];
@@ -82,10 +82,12 @@ function mosaic() {
 
 export function addBull(scene: T.Scene) {
   const base = new Parts();
-  base.add(new T.CylinderGeometry(6.35, 6.38, 0.17, 64, 1, true), 0, 0.085, 0, 0x817a6f);
+  const { low, high } = foundation(bullSite, 12.76);
+  const depth = high + 0.17 - low;
+  base.add(new T.CylinderGeometry(6.35, 6.38, depth, 64, 1, true), 0, 0.17 - depth / 2, 0, 0x817a6f);
   base.add(new T.RingGeometry(6.24, 6.35, 64).rotateX(-Math.PI / 2), 0, 0.17, 0, 0x817a6f);
   base.box(0, 0.25, 0, 4.55, 0.18, 1.65, 0x434341);
-  const plinth = base.place(scene, bullSite, new T.MeshStandardMaterial({ vertexColors: true }));
+  const plinth = base.place(scene, bullSite, new T.MeshStandardMaterial({ vertexColors: true }), high);
   const disk = new T.Mesh(new T.CircleGeometry(6.24, 64), new T.MeshStandardMaterial({ map: mosaic() }));
   disk.rotation.x = -Math.PI / 2;
   disk.position.y = 0.17;
@@ -93,5 +95,5 @@ export function addBull(scene: T.Scene) {
   plinth.add(disk);
   statue().place(scene, bullSite, new T.MeshStandardMaterial({
     vertexColors: true, metalness: 0.38, roughness: 0.47, flatShading: true,
-  }));
+  }), high);
 }

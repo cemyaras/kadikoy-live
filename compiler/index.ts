@@ -16,6 +16,8 @@ const start = performance.now();
 const size = 250;
 const root = 'dist/tiles';
 interface Geometry {
+  shapes: Record<string, string>;
+  crossings: number;
   crs: string;
   origin: [number, number];
   snapshot: string;
@@ -25,10 +27,10 @@ interface Geometry {
   terrain: Terrain;
 }
 
-const { crs, origin, snapshot, heights, matches, polygons, terrain }: Geometry = JSON.parse(execFileSync('uv', [
+const { shapes, crossings, crs, origin, snapshot, heights, matches, polygons, terrain }: Geometry = JSON.parse(execFileSync('uv', [
   'run', '--with-requirements', 'pipeline/requirements.txt', 'python', '-m', 'compiler.geometry', String(size),
   ...Object.values(landmarks).map(({ id }) => id),
-], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024 }));
+], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 96 * 1024 * 1024 }));
 
 for (const site of Object.values(landmarks)) {
   const match = matches.find(([id]) => id === site.id);
@@ -48,6 +50,10 @@ for (const [i, j, layer, fid, height, rings] of polygons) {
   mesh.add(rings, height, layer === 'buildings' ? ao : undefined);
   if (layer === 'buildings') {
     if (!features.has(fid)) features.set(fid, features.size);
+    const shape = shapes[fid];
+    const roof = !shape ? 0 : ['hipped', 'gabled', 'pyramidal', 'half-hipped'].includes(shape) ? 1 : 2;
+    const code = (Number(fid.split('/')[1]) % 4000000) * 4 + roof;
+    while (mesh.detail.length < mesh.positions.length / 3) mesh.detail.push(code);
     tile.parts.push([features.get(fid)!, mesh.positions.length / 3, mesh.indices.length]);
   }
   tile.meshes.set(layer, mesh);
@@ -61,11 +67,33 @@ mkdirSync(root, { recursive: true });
 copyFileSync(`data/canonical/${values.area}/${terrain.uri}`, `${root}/${terrain.uri}`);
 const locator = minimap(polygons);
 writeFileSync(`${root}/minimap.png`, locator);
+// Yalnız gerçek kara-deniz sınırı, karo kenarları değil.
+const land = new Set<string>();
+for (const { meshes } of grid.values()) {
+  const p = meshes.get('land')?.positions ?? [];
+  for (let i = 0; i < p.length; i += 3) land.add(p[i] + ':' + p[i + 2]);
+}
+const edge: [number, number][] = [];
+for (const { meshes } of grid.values()) {
+  const p = meshes.get('sea')?.positions ?? [];
+  for (let i = 0; i < p.length; i += 3) {
+    if (land.has(p[i] + ':' + p[i + 2])) edge.push([p[i], p[i + 2]]);
+  }
+}
 const tiles = Array.from(grid, ([id, { bounds, meshes, parts }]) => {
   // GitHub Pages model/gltf-binary'yi sıkıştırırken bazı dosyaları boş gönderiyor; .bin sıkıştırılmıyor.
   const uri = `${id}.bin`;
   const buildings = meshes.get('buildings');
   if (buildings) buildings.colors = ao.bake(buildings.positions);
+  const sea = meshes.get('sea');
+  if (sea) {
+    const p = sea.positions;
+    for (let i = 0; i < p.length; i += 3) {
+      let d2 = 32 ** 2;
+      for (const [x, z] of edge) d2 = Math.min(d2, (x - p[i]) ** 2 + (z - p[i + 2]) ** 2);
+      sea.detail.push(Math.sqrt(d2));
+    }
+  }
   const bytes = glb(meshes);
   writeFileSync(`${root}/${uri}`, bytes);
   return { id, bounds, lod: 0, uri, bytes: bytes.length, parts };
@@ -76,7 +104,9 @@ writeFileSync(`${root}/manifest.json`, JSON.stringify(manifest, null, 2) + '\n')
 const elapsed = ((performance.now() - start) / 1000).toFixed(2);
 const total = tiles.reduce((sum, tile) => sum + tile.bytes, 0);
 const report = [
-  '# S2 — Altın sahne gri kutu', '',
+  '# S2 — Altın sahne', '',
+  'K3 yüksekliği saçak kotunu belirler. Eğimli çatılar bu kotun üzerine çıkar.',
+  `İşaretlenen yaya geçidi sayısı ${crossings}. Kıyı uzaklık alanı ${edge.length} ortak köşeden örneklenir.`,
   `\`npm run compile -- --area golden\` · © OpenStreetMap katkıcıları (ODbL), ${snapshot}.`,
   `GeoParquet: ${crs}; sahne orijini (doğu, kuzey): ${origin.map(v => v.toFixed(3)).join(', ')} m.`,
   'Manifest sınırları [minX, minZ, maxX, maxZ], X doğu, Z güney. Tek LOD, GLB + EXT_meshopt_compression.',
@@ -85,7 +115,7 @@ const report = [
   `Ayrı arazi: FABDEM V1-2 (${terrain.license}), ${terrain.width} × ${terrain.height} float32, ` +
     `${terrain.min.toFixed(2)}–${terrain.max.toFixed(2)} m; ${terrain.width * terrain.height * 4} bayt.`,
   '',
-  `**${tiles.length} karo** (${size} × ${size} m), toplam **${total} bayt**. GIS ve derleme: **${elapsed} sn**.`,
+  `**${tiles.length} karo** (${size} × ${size} m), toplam **${total} bayt**.`,
   '', '| Karo | GLB (bayt) |', '|---|---:|',
   ...tiles.map(t => `| ${t.id} | ${t.bytes} |`),
   '', '## Bina yükseklikleri (karo kesiminden önce)', '',

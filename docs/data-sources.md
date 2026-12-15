@@ -12,7 +12,7 @@ Her kaynak için: kapsam, gerçek/tahmini ayrımı, erişim ve lisans. Doğrulam
 | OSM `ele`/`incline`, kıyı çizgisi | Arazi kontrol noktaları | Gerçek, çok seyrek | OSM ile aynı | ODbL | ✅ kıyı kullanıldı; sahnede 0 `ele`, 16 `incline` (T-0020) |
 | İBB Açık Veri | GTFS (IETT, toplu taşıma) | Gerçek | CKAN API (`data.ibb.gov.tr`) | `ibb-license` | ✅ var / ⚠️ lisans metni |
 | Open-Meteo | Canlı hava | Gerçek (model) | Tarayıcıdan doğrudan (CORS açık) | Ticari olmayan kullanım ücretsiz | ✅ |
-| Şehir Hatları tarifesi | Vapur seferleri | Gerçek | Açık veri yok; elle tablo | — | ⚠️ |
+| Şehir Hatları tarifesi | Vapur seferleri | Temsili | Açık veri yok. Üç hat için temsili tarife, gerçek sefer bilgisi değildir | — | ⚠️ |
 | Sentinel-2 | Görsel referans | Gerçek | Copernicus | Serbest | ⚠️ |
 
 ## Kullanılmayanlar

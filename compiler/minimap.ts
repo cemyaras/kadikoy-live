@@ -24,7 +24,7 @@ export function minimap(polygons: [number, number, Layer, string, number, Rings]
   }
   const stride = width + 1; // PNG satır başında filtre 0.
   const pixels = Buffer.alloc(stride * height);
-  const palette = { sea: 0, land: 1, buildings: 2, roads: 3 };
+  const palette = { sea: 0, land: 1, buildings: 2, roads: 3, paving: 3, walk: 1, paint: 3 };
   for (const [, , layer, , , rings] of polygons) {
     if (layer === 'sea') continue;
     const rows = rings[0].map(([, y]) => Math.ceil((height - y - 1) / 2));

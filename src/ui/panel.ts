@@ -1,7 +1,10 @@
-import type { MapControls } from 'three/addons/controls/MapControls.js';
 import menuIcon from 'lucide-static/icons/sliders-horizontal.svg?raw';
 import closeIcon from 'lucide-static/icons/x.svg?raw';
 import infoIcon from 'lucide-static/icons/info.svg?raw';
+import pin from 'lucide-static/icons/map-pin.svg?raw';
+import pointer from 'lucide-static/icons/mouse-pointer-2.svg?raw';
+import chevron from 'lucide-static/icons/chevron-down.svg?raw';
+import type { MapControls } from 'three/addons/controls/MapControls.js';
 import { getDict, onLanguage, setLanguage, type Lang } from '../i18n';
 import type { EnvironmentState } from '../sim/environment';
 import version from '../../package.json';
@@ -17,11 +20,13 @@ declare global {
   }
 }
 
-function section(sidebar: HTMLElement, title: () => string) {
+function placeSection(sidebar: HTMLElement, close: HTMLButtonElement) {
   const node = el('section');
   const heading = el('h2');
-  heading.append(text(title));
-  node.append(heading);
+  heading.append(icon(pin), caption('places'));
+  const header = el('div', 'row');
+  header.append(heading, languages(), close);
+  node.append(header);
   sidebar.append(node);
   return node;
 }
@@ -29,7 +34,7 @@ function section(sidebar: HTMLElement, title: () => string) {
 function guide(sidebar: HTMLElement, touch: boolean) {
   const details = el('details', 'guide');
   const summary = el('summary');
-  summary.append(caption('guide'));
+  summary.append(icon(pointer), caption('guide'), icon(chevron));
   const rows: [() => string, () => string][] = touch
     ? [[() => getDict().shell.pan, () => getDict().shell.drag],
       [() => getDict().shell.zoom, () => getDict().shell.pinch],
@@ -50,10 +55,10 @@ function guide(sidebar: HTMLElement, touch: boolean) {
   sidebar.append(details);
 }
 
-function languages(sidebar: HTMLElement) {
-  const node = section(sidebar, () => getDict().shell.language);
+function languages() {
   const row = el('div', 'grid lang');
   row.role = 'group';
+  label(row, 'language');
   const buttons = (['tr', 'en'] as const).map((lang: Lang) => {
     const button = el('button');
     button.lang = lang;
@@ -66,7 +71,7 @@ function languages(sidebar: HTMLElement) {
     const current = document.documentElement.lang;
     for (const { lang, button } of buttons) button.ariaPressed = String(lang === current);
   });
-  node.append(row);
+  return row;
 }
 
 export function addInterface(controls: MapControls, state: EnvironmentState) {
@@ -76,24 +81,29 @@ export function addInterface(controls: MapControls, state: EnvironmentState) {
   const menu = el('button', 'menu glass');
   menu.setAttribute('aria-controls', sidebar.id);
   menu.append(icon(menuIcon), caption('controls'));
+  const mobile = matchMedia('(max-width: 760px)');
   const toggle = (open: boolean) => {
     sidebar.classList.toggle('open', open);
     menu.ariaExpanded = String(open);
+    if (mobile.matches) {
+      if (open) close.focus();
+      else if (sidebar.contains(document.activeElement)) menu.focus();
+    }
   };
-  toggle(false);
+  menu.ariaExpanded = 'false';
+  mobile.addEventListener('change', () => toggle(false));
   menu.onclick = () => toggle(!sidebar.classList.contains('open'));
   const close = el('button', 'close');
   close.append(icon(closeIcon));
   label(close, 'close');
   close.onclick = () => toggle(false);
-  sidebar.append(close);
 
-  const places = section(sidebar, () => getDict().shell.places);
+  const places = placeSection(sidebar, close);
   const grid = el('div', 'grid places');
   places.append(grid);
   const nav = navigation(controls, grid, () => toggle(false));
   const sync = addEnvironmentControls(sidebar, state);
-  languages(sidebar);
+
   guide(sidebar, touch);
 
   const about = credits();
@@ -107,10 +117,10 @@ export function addInterface(controls: MapControls, state: EnvironmentState) {
   sources.append(caption('sources'));
   sources.onclick = () => about.showModal();
   footer.append(
-    text(() => `${getDict().shell.area} · ${getDict().shell.coverage}`), sources,
+    icon(pin), text(() => `${getDict().shell.area} · ${getDict().shell.coverage}`), sources,
     text(() => `v${version.version}`),
   );
-  document.body.append(sidebar, menu, nav.tools, locator(controls, nav.go, touch), footer, about);
+  document.body.append(menu, sidebar, nav.tools, locator(controls, nav.go, touch), footer, about);
   addEventListener('keydown', event => { if (event.key === 'Escape') toggle(false); });
   if (new URLSearchParams(location.search).get('debug') === '1') {
     window.__view = () => ({

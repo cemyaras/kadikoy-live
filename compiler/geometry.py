@@ -8,6 +8,7 @@ from contextlib import redirect_stdout
 import duckdb
 
 from pipeline.golden import CANONICAL, CRS, LAYERS, project, promote
+from compiler.streets import street_layers
 from pipeline import terrain
 from pipeline.fetch import golden_geometry
 from pipeline.sources import OSM_SNAPSHOT, TERRAIN_CELL
@@ -64,11 +65,8 @@ def surfaces(con, landmark_ids):
         SELECT 'buildings' AS layer, id, height, geom FROM buildings
         ANTI JOIN replacements USING (id)
         UNION ALL
-        SELECT IF(sea, 'sea', 'land'), '', 0, geom FROM regions
-        UNION ALL
-        SELECT 'roads', '', 0.06, ST_Intersection(boundary,
-            (SELECT ST_Union_Agg(ST_Buffer(geom, width / 2, 3) ORDER BY id) FROM roads))
-        FROM area""")
+        SELECT IF(sea, 'sea', 'land'), '', 0, geom FROM regions""")
+    return street_layers(con)
 
 
 def export(con, size, field):
@@ -119,7 +117,10 @@ def export(con, size, field):
     )
     SELECT i, j, layer, id, height, ST_AsGeoJSON(poly)
     FROM polys ORDER BY i, j, layer, id, path, x, y, side, sub""").fetchall()
+    shapes = {f"way/{e['id']}": e['tags']['roof:shape'] for e in golden_geometry()
+              if e['type'] == 'way' and 'roof:shape' in e.get('tags', {})}
     return {
+        "shapes": shapes,
         "crs": CRS, "origin": [x, y], "snapshot": OSM_SNAPSHOT, "heights": counts,
         "matches": matches, "terrain": field,
         "polygons": [[i, j, layer, fid, h, json.loads(poly)["coordinates"]]
@@ -138,5 +139,5 @@ if __name__ == "__main__":
         project(db)
         with redirect_stdout(sys.stderr):
             promote(db)
-        surfaces(db, args.landmark_ids)
-        json.dump(export(db, args.size, field), sys.stdout, allow_nan=False, separators=(",", ":"))
+        crossings = surfaces(db, args.landmark_ids)
+        json.dump(dict(export(db, args.size, field), crossings=crossings), sys.stdout, allow_nan=False, separators=(",", ":"))

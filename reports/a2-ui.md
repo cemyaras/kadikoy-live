@@ -22,3 +22,17 @@ Yerleşim ve işlev Gemlik Live arayüzünden alındı; palet art bible'dandır 
 - Moda gibi alan dışı yerler alan genişleyince eklenecek.
 - Mini harita kot göstermez; yalnızca kıyı, yol ve bina blokları.
 - Sürüm damgası `package.json` sürümünden gelir (0.2.0).
+
+## Gemlik Live düzenine uyarlama
+
+Masaüstünde 324 piksel genişliğindeki krem panel ve alt bilgi şeridi sahnenin dışında kalır. Kamera en boy oranını kalan çizim alanından alır. Açılış ve sıfırlama Rıhtım’a bakar. Sabit kamera çekimleri tam ekran kalır.
+
+Dil seçimi Yerler satırında. Saat ölçeği altı saatlik aralıkları gösterir. Hava seçenekleri uzun etiketler için iki sütunda düzenlendi. Sağ üstteki pusula kamera dönüşünü izler. Mini harita sağ altta yer alır.
+
+760 piksel ve altında menü açılınca sahne araçları ve mini harita gizlenir. Kapalı görünüm de `reports/shots/ui-mobile-scene.png` dosyasına kaydedilir. Görüntü testleri ilk üç karenin çizilmesini ve yazı tiplerini bekler.
+
+Kapsam dışında kalan gözlem — Rıhtım çevresinde boş yüzeyler ile düz çatılı, birbirine yakın tonlardaki bina kütleleri belirgin. Arazi yerleşimi T-0022 engelli durumda. Cephe, çatı, kıyı, sokak ve ışık çalışmaları T-0026–T-0030 kapsamındadır.
+
+## Yeni yerler
+
+[Yarımada](shots/peninsula.png) iskeleden batı ufkuna, [Çarşı sokağı](shots/market-street.png) tenteli dükkânlara bakar. Kamera seçimi İstanbul saatini ve hava ayarını değiştirmez. Yarımada karesindeki gün batımı 17.48, açık hava ve tohum 1 ile çekildi.

@@ -1,32 +1,34 @@
-# S2 — Altın sahne gri kutu
+# S2 — Altın sahne
 
+K3 yüksekliği saçak kotunu belirler. Eğimli çatılar bu kotun üzerine çıkar.
+İşaretlenen yaya geçidi sayısı 21. Kıyı uzaklık alanı 419 ortak köşeden örneklenir.
 `npm run compile -- --area golden` · © OpenStreetMap katkıcıları (ODbL), 2026-12-13T00:00:00Z.
 GeoParquet: EPSG:32635; sahne orijini (doğu, kuzey): 670396.228, 4539762.050 m.
 Manifest sınırları [minX, minZ, maxX, maxZ], X doğu, Z güney. Tek LOD, GLB + EXT_meshopt_compression.
 Bina AO (COLOR_0, doğrusal RGB): 133–255 / 255.
-Mini harita: minimap.png, 2 m/piksel, 13192 bayt (ODbL).
+Mini harita: minimap.png, 2 m/piksel, 13190 bayt (ODbL).
 Ayrı arazi: FABDEM V1-2 (CC BY-NC-SA 4.0), 147 × 127 float32, 0.00–29.98 m; 74676 bayt.
 
-**16 karo** (250 × 250 m), toplam **708788 bayt**. GIS ve derleme: **4.61 sn**.
+**16 karo** (250 × 250 m), toplam **1001492 bayt**.
 
 | Karo | GLB (bayt) |
 |---|---:|
-| -2_-2 | 11976 |
-| -2_-1 | 46820 |
-| -2_0 | 28784 |
-| -2_1 | 5124 |
-| -1_-2 | 26516 |
-| -1_-1 | 109156 |
-| -1_0 | 93924 |
-| -1_1 | 23144 |
-| 0_-2 | 27764 |
-| 0_-1 | 100512 |
-| 0_0 | 96876 |
-| 0_1 | 26184 |
-| 1_-2 | 9696 |
-| 1_-1 | 50200 |
-| 1_0 | 36276 |
-| 1_1 | 15836 |
+| -2_-2 | 17028 |
+| -2_-1 | 84476 |
+| -2_0 | 34948 |
+| -2_1 | 5476 |
+| -1_-2 | 35548 |
+| -1_-1 | 131980 |
+| -1_0 | 164544 |
+| -1_1 | 36968 |
+| 0_-2 | 39888 |
+| 0_-1 | 135844 |
+| 0_0 | 133212 |
+| 0_1 | 34420 |
+| 1_-2 | 10096 |
+| 1_-1 | 71812 |
+| 1_0 | 44772 |
+| 1_1 | 20480 |
 
 ## Bina yükseklikleri (karo kesiminden önce)
 

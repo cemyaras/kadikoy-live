@@ -23,8 +23,8 @@
 | T-0019 | A2 altın kamera seti ve referans görüntüler | done |
 | T-0020 | A2 FABDEM arazi verisi | done |
 | T-0021 | A2 arazi yüzeyi, bina tabanları ve yükseklik örnekleyicisi | done |
-| T-0022 | A2 sahne objelerinin araziye oturtulması | blocked |
-| T-0023 | A2 arayüzü (yer geçişi, dil, saat-hava paneli, atıf, mini harita) | blocked |
+| T-0022 | A2 sahne objelerinin araziye oturtulması | done |
+| T-0023 | A2 arayüzü (yer geçişi, dil, saat-hava paneli, atıf, mini harita) | pending |
 | T-0024 | A2 temsili vapur tarifesi ve çoklu vapur | pending |
 | T-0025 | A2 martılar | pending |
 | T-0026 | A2 bina renk ve malzeme çeşitliliği, cephe detayı | pending |
