@@ -6,6 +6,7 @@ import { WallAO } from './ao.js';
 import { glb } from './glb.js';
 import { landmarks } from './landmarks/index.js';
 import { Mesh, type Layer, type Rings } from './mesh.js';
+import { minimap } from './minimap.js';
 import type { Terrain } from '../src/terrain/index.js';
 
 const { values } = parseArgs({ options: { area: { type: 'string' } } });
@@ -58,6 +59,8 @@ await MeshoptEncoder.ready;
 rmSync(root, { recursive: true, force: true });
 mkdirSync(root, { recursive: true });
 copyFileSync(`data/canonical/${values.area}/${terrain.uri}`, `${root}/${terrain.uri}`);
+const locator = minimap(polygons);
+writeFileSync(`${root}/minimap.png`, locator);
 const tiles = Array.from(grid, ([id, { bounds, meshes, parts }]) => {
   // GitHub Pages model/gltf-binary'yi sıkıştırırken bazı dosyaları boş gönderiyor; .bin sıkıştırılmıyor.
   const uri = `${id}.bin`;
@@ -78,6 +81,7 @@ const report = [
   `GeoParquet: ${crs}; sahne orijini (doğu, kuzey): ${origin.map(v => v.toFixed(3)).join(', ')} m.`,
   'Manifest sınırları [minX, minZ, maxX, maxZ], X doğu, Z güney. Tek LOD, GLB + EXT_meshopt_compression.',
   `Bina AO (COLOR_0, doğrusal RGB): ${ao.min}–${ao.max} / 255.`,
+  `Mini harita: minimap.png, 2 m/piksel, ${locator.length} bayt (ODbL).`,
   `Ayrı arazi: FABDEM V1-2 (${terrain.license}), ${terrain.width} × ${terrain.height} float32, ` +
     `${terrain.min.toFixed(2)}–${terrain.max.toFixed(2)} m; ${terrain.width * terrain.height * 4} bayt.`,
   '',

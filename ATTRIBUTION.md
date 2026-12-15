@@ -15,6 +15,9 @@ Kullanılmaya başlanmayan kaynaklar ilgili görev tamamlanınca bu listeye ekle
 
 ## Yazılım / Software
 - [three.js](https://threejs.org/) — MIT.
+- [Lucide](https://lucide.dev/) SVG — [ISC, Feather kökenli ikonlar için MIT](https://github.com/lucide-icons/lucide/blob/main/LICENSE).
+- [DM Sans](https://github.com/googlefonts/dm-fonts) — [SIL OFL 1.1](public/fonts/dm-sans-license.txt).
+- [Instrument Serif](https://github.com/Instrument/instrument-serif) — [SIL OFL 1.1](public/fonts/instrument-serif-license.txt).
 
 ## İlham / Inspiration
 - [Indiranagar Live](https://indiranagar-live.vercel.app/)

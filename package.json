@@ -1,5 +1,6 @@
 {
   "name": "kadikoy-live",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,6 +20,7 @@
     "@playwright/test": "^1.60.0",
     "@types/node": "^22.20.8",
     "@types/three": "^0.187.0",
+    "lucide-static": "^1.92.0",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.0.0",

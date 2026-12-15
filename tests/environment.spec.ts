@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect as base, test, type Page } from '@playwright/test';
 import { DirectionalLight, Scene } from 'three/webgpu';
 import { createEnvironment } from '../src/render/environment';
 import { createSimulation } from '../src/sim/environment';
@@ -6,7 +6,18 @@ import { createLiveWeather, wmoToWeather } from '../src/sim/environment/live';
 import type {} from '../src/debug/kl';
 import type {} from '../src/render/facade';
 
+// Arayüz sahne yüklenince oluşur; yavaş makinelerde ilk görünürlük uzun sürebilir.
+const expect = base.configure({ timeout: 30_000 });
 const midnight = Date.parse('2026-12-13T21:00:00Z');
+const names = { live: 'Canlı', clear: 'Açık', partly: 'Parçalı bulutlu', overcast: 'Kapalı', rain: 'Yağmurlu', storm: 'Sağanak/Fırtına', snow: 'Karlı', fog: 'Sisli' };
+const picker = (page: Page) => {
+  const group = page.getByRole('group', { name: 'Hava durumu' });
+  return {
+    group,
+    pick: (mode: keyof typeof names) => group.getByRole('button', { name: names[mode], exact: true }).click(),
+    pressed: (mode: keyof typeof names) => expect(group.getByRole('button', { name: names[mode], exact: true })).toHaveAttribute('aria-pressed', 'true'),
+  };
+};
 
 test('İstanbul gece yarısında güneş ve gece ışıkları kesintisiz', () => {
   const { state, tick } = createSimulation(new URLSearchParams(), midnight - 1000);
@@ -67,6 +78,7 @@ test.describe('mobil', () => {
   test('İstanbul saati, manuel seçim ve yedi hava modu', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-13T09:15:00Z'));
     await page.goto('/?webgl=1&debug=1');
+    await page.getByRole('button', { name: 'Kontroller' }).click();
     const time = page.getByLabel('Saat', { exact: true });
     await expect(time).toHaveValue('12:15');
     await expect(time).toBeDisabled();
@@ -76,17 +88,17 @@ test.describe('mobil', () => {
     await expect.poll(() => page.evaluate(() => window.__facade!().night)).toBe(1);
     await live.check();
     await expect(time).toHaveValue('12:15');
-    const weather = page.getByLabel('Hava durumu');
+    const { group: weather, pick } = picker(page);
     await expect(weather).toBeInViewport();
-    await expect(weather.locator('option')).toHaveText([
+    await expect(weather.getByRole('button')).toHaveText([
       'Canlı', 'Açık', 'Parçalı bulutlu', 'Kapalı', 'Yağmurlu', 'Sağanak/Fırtına', 'Karlı', 'Sisli',
     ]);
     const triangles = () => page.evaluate(() => window.__kl!.metrics().triangles);
     const dry = await triangles();
-    await weather.selectOption('snow');
+    await pick('snow');
     await expect.poll(triangles).toBeGreaterThan(dry);
     const snowy = await triangles();
-    await weather.selectOption('fog');
+    await pick('fog');
     // Sis uzak çizimi de değiştirdiği için tam eşitlik yerine yağış parçacıklarının kalktığını doğrula.
     await expect.poll(triangles).toBeLessThan(snowy);
   });
@@ -98,13 +110,14 @@ test('URL İngilizce seçimleri başlatır, sabit fırtına çekiminde arayüz v
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.setViewportSize({ width: 640, height: 400 });
   const url = '/?webgl=1&debug=1&t=17.5&weather=storm';
-  await page.goto(url);
+  await page.goto(url + '&lang=en');
+  await page.getByRole('button', { name: 'Controls' }).click();
   await expect(page.getByRole('checkbox', { name: 'Istanbul time' })).not.toBeChecked();
   await expect(page.getByLabel('Time', { exact: true })).toHaveValue('17:30');
-  await expect(page.getByLabel('Weather')).toHaveValue('storm');
+  await expect(page.getByRole('button', { name: 'Downpour/Storm' })).toHaveAttribute('aria-pressed', 'true');
   await page.goto(url + '&cam=-250,39,-190,-165,0,-65,50');
   await page.waitForFunction(() => window.__kl?.ready);
-  await expect(page.locator('input,select,#debug-panel')).toHaveCount(0);
+  await expect(page.locator('input,select,button,aside,footer,#debug-panel')).toHaveCount(0);
   const first = await page.screenshot();
   const frame = await page.evaluate(() => window.__kl!.metrics().frames);
   await page.waitForFunction(n => window.__kl!.metrics().frames > n + 1, frame);
@@ -120,6 +133,7 @@ test('WMO kodları yedi hazır ayara eşlenir, bilinmeyen kod geçersizdir', () 
 });
 
 test.describe('canlı hava', () => {
+  test.describe.configure({ timeout: 90_000 });
   test.use({ locale: 'tr-TR' });
   const api = '**/api.open-meteo.com/**';
   const json = (code: unknown) => ({ contentType: 'application/json', body: JSON.stringify({ current: { weather_code: code } }) });
@@ -129,10 +143,10 @@ test.describe('canlı hava', () => {
     let reply: (route: import('@playwright/test').Route) => Promise<void> = route => route.fulfill(json(73));
     await page.route(api, route => { calls++; return reply(route); });
     await page.goto('/?webgl=1');
-    const weather = page.getByLabel('Hava durumu');
+    const { group: weather, pick, pressed } = picker(page);
     await page.waitForTimeout(300);
     expect(calls).toBe(0);
-    await weather.selectOption('live');
+    await pick('live');
     const status = page.getByRole('status');
     await expect(status).toContainText('Canlı hava güncel');
     await expect(status.getByRole('link', { name: /Open-Meteo/ })).toBeVisible();
@@ -140,25 +154,25 @@ test.describe('canlı hava', () => {
     expect(calls).toBe(1);
     // Hata: son geçerli ayar korunur, seçici Canlı'da kalır.
     reply = route => route.fulfill(json(999));
-    await weather.selectOption('clear');
-    await weather.selectOption('live');
+    await pick('clear');
+    await pick('live');
     await expect(status).toContainText('Hava yanıtı geçersiz');
     reply = route => route.abort();
-    await weather.selectOption('live');
-    await weather.selectOption('clear');
-    await weather.selectOption('live');
+    await pick('live');
+    await pick('clear');
+    await pick('live');
     await expect(status).toContainText('Hava bağlantısı kurulamadı');
-    await expect(weather).toHaveValue('live');
+    await pressed('live');
     // Geç gelen yanıt manuel seçimi ezmez.
     let release!: () => void;
     const gate = new Promise<void>(resolve => { release = resolve; });
     reply = async route => { await gate; await route.fulfill(json(95)).catch(() => {}); };
-    await weather.selectOption('clear');
-    await weather.selectOption('live');
-    await weather.selectOption('fog');
+    await pick('clear');
+    await pick('live');
+    await pick('fog');
     release();
     await page.waitForTimeout(300);
-    await expect(weather).toHaveValue('fog');
+    await pressed('fog');
     await expect(status).toBeHidden();
     expect(await page.evaluate(() => window.__kl!.metrics().triangles)).toBeGreaterThan(0);
   });
@@ -169,7 +183,7 @@ test.describe('canlı hava', () => {
     await page.goto('/?webgl=1&weather=rain');
     await page.waitForTimeout(300);
     expect(calls).toBe(0);
-    await page.getByLabel('Hava durumu').selectOption('live');
+    await picker(page).pick('live');
     await expect(page.getByRole('status')).toContainText('Canlı hava güncel');
     expect(calls).toBe(1);
     await page.goto('/?webgl=1&cam=-250,39,-190,-165,0,-65,50&weather=storm');

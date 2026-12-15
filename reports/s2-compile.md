@@ -4,9 +4,10 @@
 GeoParquet: EPSG:32635; sahne orijini (doğu, kuzey): 670396.228, 4539762.050 m.
 Manifest sınırları [minX, minZ, maxX, maxZ], X doğu, Z güney. Tek LOD, GLB + EXT_meshopt_compression.
 Bina AO (COLOR_0, doğrusal RGB): 133–255 / 255.
+Mini harita: minimap.png, 2 m/piksel, 13192 bayt (ODbL).
 Ayrı arazi: FABDEM V1-2 (CC BY-NC-SA 4.0), 147 × 127 float32, 0.00–29.98 m; 74676 bayt.
 
-**16 karo** (250 × 250 m), toplam **708788 bayt**. GIS ve derleme: **21.54 sn**.
+**16 karo** (250 × 250 m), toplam **708788 bayt**. GIS ve derleme: **4.61 sn**.
 
 | Karo | GLB (bayt) |
 |---|---:|

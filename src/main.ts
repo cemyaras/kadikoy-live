@@ -12,13 +12,16 @@ import { addStreet } from './render/street';
 import { createSimulation } from './sim/environment';
 import { heightAt } from './terrain';
 import { loadTiles } from './tiles';
-import { addEnvironmentControls } from './ui/environment';
+import { initLanguage } from './i18n';
+import './styles/main.css';
+import { addInterface } from './ui/panel';
 import { addShell } from './ui/shell';
 
 const params = new URLSearchParams(location.search);
 const fixed0 = params.has('cam');
 
 async function main() {
+  initLanguage(params);
   const ready = fixed0 ? null : addShell();
   const renderer = new THREE.WebGPURenderer({
     antialias: true,
@@ -91,7 +94,7 @@ async function main() {
   tiles.fitTerrain();
   controls?.addEventListener('change', updateStreet);
   if (debugging) window.__facade = apartments.counts;
-  const sync = fixed ? null : addEnvironmentControls(state);
+  const ui = controls ? addInterface(controls, state) : null;
   if (fixed) updateSea(state.seconds);
   requestAnimationFrame(() => requestAnimationFrame(() => ready?.()));
   renderer.setAnimationLoop((now: number) => {
@@ -99,9 +102,9 @@ async function main() {
       tick(now);
       environment.update(state);
       updateSea(state.seconds);
-      sync?.();
+      ui?.update(now);
     }
-    controls?.update();
+    if (!ui) controls?.update();
     renderer.render(scene, camera);
     debug?.tick(now);
     kl.afterRender(now);
